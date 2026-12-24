@@ -1,0 +1,128 @@
+---
+title: 'Publishing My First npm Package: DevTools CLI'
+excerpt: 'The journey from a simple scaffolding script to a published npm package with templates, plugins, tests, and CI/CD.'
+date: '2025-02-20'
+readTime: '7 min'
+category: 'DevTools'
+tags: ['TypeScript', 'Node.js', 'npm', 'CLI', 'GitHub Actions']
+status: 'published'
+---
+
+Publishing your first npm package is a rite of passage for JavaScript developers. I built DevTools CLI — a command-line utility for scaffolding projects, managing configs, and automating workflows.
+
+## Features
+
+- Project scaffolding with templates (React, Next.js, Node.js, Python)
+- Configuration management (ESLint, Prettier, TypeScript)
+- Plugin architecture for extensibility
+- Automatic update notifications
+- Telemetry opt-in for usage analytics
+
+## Project Structure
+
+```
+devtools-cli/
+├── src/
+│   ├── commands/
+│   │   ├── init.ts      # Project scaffolding
+│   │   ├── config.ts    # Config management
+│   │   └── update.ts    # Update notifications
+│   ├── templates/       # Project templates
+│   ├── plugins/         # Plugin system
+│   └── index.ts         # Entry point
+├── bin/
+│   └── devtools         # Executable
+├── tests/
+├── package.json
+└── README.md
+```
+
+## CLI Implementation with Commander.js
+
+```typescript
+import { Command } from 'commander';
+import { initCommand } from './commands/init';
+import { configCommand } from './commands/config';
+import { updateCommand } from './commands/update';
+
+const program = new Command();
+
+program
+  .name('devtools')
+  .description('Developer productivity CLI tool')
+  .version('1.0.0');
+
+program.addCommand(initCommand);
+program.addCommand(configCommand);
+program.addCommand(updateCommand);
+
+program.parse();
+```
+
+The `init` command uses Inquirer for interactive prompts:
+
+```typescript
+import { Command } from 'commander';
+import inquirer from 'inquirer';
+import { copyTemplate } from '../utils/templates';
+
+export const initCommand = new Command('init')
+  .description('Scaffold a new project')
+  .argument('[project-name]', 'Name of the project')
+  .option('-t, --template <template>', 'Template to use')
+  .action(async (projectName, options) => {
+    if (!options.template) {
+      const { template } = await inquirer.prompt([
+        {
+          type: 'list',
+          name: 'template',
+          message: 'Select a template:',
+          choices: ['react', 'nextjs', 'node', 'python'],
+        },
+      ]);
+      options.template = template;
+    }
+
+    await copyTemplate(options.template, projectName || '.');
+    console.log(`✅ Project created with ${options.template} template!`);
+  });
+```
+
+## Publishing Process
+
+1. Create your package with `npm init`
+2. Write your CLI using Commander.js
+3. Add tests with Vitest
+4. Set up CI/CD with GitHub Actions
+5. Publish with `npm publish`
+
+### GitHub Actions Workflow
+
+```yaml
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+```
+
+## Conclusion
+
+Going from a simple script to a published package teaches you about package structure, CLI design, testing, and CI/CD. The real value isn't just the published package — it's the skills you build along the way.

@@ -1,0 +1,106 @@
+---
+title: 'Visualizing Algorithms in the Browser'
+excerpt: 'Building Algoritmo: from Python algorithm implementations to interactive Canvas visualizations with playback controls.'
+date: '2025-02-01'
+readTime: '10 min'
+category: 'DS&A'
+tags: ['Python', 'FastAPI', 'React', 'Algorithms', 'Canvas API']
+status: 'published'
+---
+
+Understanding algorithms is one thing — *seeing* them work is another. Algoritmo bridges that gap with interactive visualizations.
+
+We built a Python/FastAPI backend that implements 20+ algorithms with step tracking, and a React frontend that renders beautiful Canvas visualizations.
+
+## Architecture
+
+- **Backend:** Python + FastAPI with async support
+- **Frontend:** React + Canvas API
+- **Communication:** REST API with step-by-step algorithm state
+
+## Backend Implementation
+
+The key insight is that algorithms don't just return a result — they perform a sequence of operations. We instrument each algorithm to record every intermediate state:
+
+```python
+from typing import Generator, List
+
+def bubble_sort_steps(arr: List[int]) -> Generator[List[int], None, None]:
+    n = len(arr)
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                yield arr.copy()  # Yield the current state
+
+def get_bubble_sort_steps(arr: List[int]):
+    return list(bubble_sort_steps(arr.copy()))
+```
+
+FastAPI exposes these as endpoints:
+
+```python
+@app.post("/sort/bubble")
+async def bubble_sort(data: AlgorithmRequest):
+    steps = get_bubble_sort_steps(data.array)
+    return {"steps": steps, "complexity": "O(n²)"}
+```
+
+## Frontend Canvas Visualization
+
+The React frontend receives the steps and renders them with smooth animations:
+
+```typescript
+function useAlgorithmVisualization(steps: number[][]) {
+  const [currentStep, setCurrentStep] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!isPlaying || currentStep >= steps.length - 1) return;
+
+    const timer = setTimeout(() => {
+      setCurrentStep(prev => prev + 1);
+    }, 200);
+
+    return () => clearTimeout(timer);
+  }, [isPlaying, currentStep, steps]);
+
+  const draw = useCallback((canvas: HTMLCanvasElement) => {
+    const ctx = canvas.getContext('2d')!;
+    const data = steps[currentStep];
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const barWidth = canvas.width / data.length;
+    const maxValue = Math.max(...data);
+
+    data.forEach((value, i) => {
+      const height = (value / maxValue) * canvas.height;
+      ctx.fillStyle = i === currentStep ? '#d946ef' : '#0ea5e9';
+      ctx.fillRect(i * barWidth, canvas.height - height, barWidth - 2, height);
+    });
+  }, [currentStep, steps]);
+
+  return { currentStep, setCurrentStep, isPlaying, setIsPlaying, draw };
+}
+```
+
+## Algorithms Implemented
+
+- **Sorting:** Bubble Sort, Merge Sort, Quick Sort, Heap Sort, Radix Sort
+- **Pathfinding:** BFS, DFS, Dijkstra, A*
+- **Graph:** MST (Prim, Kruskal), Topological Sort, SCC
+- **DP:** 0/1 Knapsack, LCS, Edit Distance, Fibonacci
+
+## Complexity Comparison
+
+One of the most powerful features is comparing algorithms side-by-side:
+
+| Algorithm | Best | Average | Worst |
+|-----------|------|---------|-------|
+| Bubble | O(n) | O(n²) | O(n²) |
+| Merge | O(n log n) | O(n log n) | O(n log n) |
+| Quick | O(n log n) | O(n log n) | O(n²) |
+| Heap | O(n log n) | O(n log n) | O(n log n) |
+
+Building this taught me that visualization isn't just decoration — it's a tool for understanding. Watching a quick sort pivot in real-time reveals why it's fast. Seeing merge sort split and combine makes the divide-and-conquer pattern click.

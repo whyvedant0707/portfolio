@@ -1,0 +1,61 @@
+---
+title: 'Building a Type-Safe Full-Stack App with tRPC'
+excerpt: 'How tRPC eliminates API contract drift and gives you end-to-end type safety without code generation.'
+date: '2025-01-15'
+readTime: '8 min'
+category: 'Full-Stack'
+tags: ['tRPC', 'Next.js', 'TypeScript', 'Prisma']
+status: 'published'
+---
+
+When building full-stack applications, one of the most painful problems is keeping your frontend and backend API contracts in sync. A single typo in a field name can cause runtime errors that are hard to debug.
+
+**tRPC** solves this by providing end-to-end type safety without code generation, GraphQL schemas, or OpenAPI specs.
+
+## Why tRPC?
+
+- **Zero runtime cost:** Types are erased at compile time
+- **Full autocomplete:** Your frontend knows exactly what your backend returns
+- **No code generation:** Unlike GraphQL, no build step required
+- **Type-safe procedures:** Input and output validation with Zod
+
+## Getting Started
+
+First, install tRPC on your Next.js project:
+
+```bash
+npm install @trpc/server @trpc/client @trpc/react @trpc/next zod superjson
+```
+
+Then create your router with type-safe procedures:
+
+```typescript
+import { initTRPC } from '@trpc/server';
+import { z } from 'zod';
+
+const t = initTRPC.create();
+
+export const appRouter = t.router({
+  getProjects: t.procedure.query(async () => {
+    return await prisma.project.findMany();
+  }),
+  createProject: t.procedure
+    .input(z.object({ name: z.string(), description: z.string() }))
+    .mutation(async ({ input }) => {
+      return await prisma.project.create({ data: input });
+    }),
+});
+
+export type AppRouter = typeof appRouter;
+```
+
+On the frontend, you get full type safety:
+
+```typescript
+const project = await api.getProjects.query();
+// project is fully typed — no `any` in sight!
+```
+
+## Conclusion
+
+tRPC removes the friction between frontend and backend development. No more manually syncing TypeScript interfaces across repositories. No more runtime errors from mismatched API responses. Just pure type safety.
