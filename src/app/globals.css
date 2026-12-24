@@ -41,7 +41,7 @@
   }
 
   body {
-    @apply bg-slate-50 dark:bg-[#07090F] text-slate-900 dark:text-slate-100 antialiased overflow-x-hidden;
+    @apply bg-slate-50 dark:bg-[#050505] text-slate-900 dark:text-slate-100 antialiased overflow-x-hidden;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
@@ -213,7 +213,151 @@
     scroll-behavior: auto;
   }
   .animate-marquee,
-  .animate-pulse-slow {
+  .animate-pulse-slow,
+  .animate-mesh-a,
+  .animate-mesh-b,
+  .animate-mesh-c,
+  .arch-packet-line {
     animation: none !important;
   }
+}
+
+/* ============================================================
+   Liquid Glass Display System (visionOS / Linear inspired)
+   ============================================================ */
+@layer components {
+  .liquid-glass {
+    @apply bg-white/75 dark:bg-white/[0.035] backdrop-blur-2xl backdrop-saturate-150 border border-slate-900/10 dark:border-white/[0.1];
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.45),
+      0 12px 40px -16px rgba(15, 23, 42, 0.14);
+  }
+
+  .dark .liquid-glass {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.15),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.03),
+      0 24px 60px -24px rgba(0, 0, 0, 0.75);
+  }
+
+  .liquid-glass-strong {
+    @apply bg-white/85 dark:bg-[#0A0C12]/75 backdrop-blur-2xl backdrop-saturate-150 border border-slate-900/[0.12] dark:border-white/[0.12];
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.55),
+      0 24px 70px -20px rgba(15, 23, 42, 0.22);
+  }
+
+  .dark .liquid-glass-strong {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.04),
+      0 32px 80px -20px rgba(0, 0, 0, 0.85);
+  }
+
+  .liquid-glass-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .liquid-glass-sheen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--sheen-opacity, 0);
+    transition: opacity 260ms ease;
+    background: radial-gradient(
+      420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      rgba(255, 255, 255, 0.11),
+      rgba(56, 189, 248, 0.06) 28%,
+      transparent 62%
+    );
+    z-index: 1;
+  }
+
+  .liquid-glass-sheen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--sheen-opacity, 0);
+    transition: opacity 260ms ease;
+    background: radial-gradient(
+      320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+      rgba(255, 255, 255, 0.34),
+      rgba(56, 189, 248, 0.18) 32%,
+      transparent 65%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    z-index: 2;
+  }
+
+  .ambient-noise {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 180px 180px;
+  }
+}
+
+@keyframes meshDriftA {
+  0%, 100% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.08);
+  }
+}
+
+@keyframes meshDriftB {
+  0%, 100% {
+    transform: translate3d(0%, 0%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-7%, 5%, 0) scale(0.96);
+  }
+}
+
+@keyframes meshDriftC {
+  0%, 100% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, -6%, 0) scale(1.06);
+  }
+}
+
+.animate-mesh-a {
+  animation: meshDriftA 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-mesh-b {
+  animation: meshDriftB 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-mesh-c {
+  animation: meshDriftC 30s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes archPacketFlow {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.arch-packet-line {
+  stroke-dasharray: 5 9;
+  animation: archPacketFlow 1.15s linear infinite;
 }

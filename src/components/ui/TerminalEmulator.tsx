@@ -159,7 +159,7 @@ export function TerminalEmulator() {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.32 }}
-      className="h-full flex flex-col rounded-2xl overflow-hidden border border-slate-800 bg-[#05080F] shadow-2xl shadow-black/30"
+      className="min-w-0 w-full max-w-full h-full flex flex-col rounded-2xl overflow-hidden border border-slate-800 bg-[#05080F] shadow-2xl shadow-black/30"
     >
       <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.08] bg-[#0B101B]">
         <div className="flex items-center gap-1.5" aria-hidden="true">

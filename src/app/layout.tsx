@@ -1,15 +1,25 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Inter, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { CustomCursor } from '@/components/ui/CustomCursor';
+import { AmbientBackdrop } from '@/components/v2/AmbientBackdrop';
+import { Preloader } from '@/components/v2/Preloader';
 import { profile } from '@/data/profile';
 import { themes } from '@/lib/themes';
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
+  display: 'swap',
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-instrument-serif',
   display: 'swap',
 });
 
@@ -35,9 +45,9 @@ export const metadata: Metadata = {
     'Next.js',
     'React',
     'TypeScript',
+    'PostgreSQL',
     'Playwright',
-    'Axe-core',
-    'Tailwind CSS',
+    'GSAP',
     'portfolio',
   ],
   authors: [{ name: profile.name, url: profile.siteUrl }],
@@ -71,7 +81,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
-    { media: '(prefers-color-scheme: dark)', color: '#07090f' },
+    { media: '(prefers-color-scheme: dark)', color: '#050505' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -133,15 +143,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${jetbrainsMono.variable} dark`}
+      className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} dark`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen bg-slate-50 dark:bg-[#07090F] font-sans">
+      <body className="min-h-screen bg-slate-50 dark:bg-[#050505] font-sans">
+        <Preloader />
+        <AmbientBackdrop />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:rounded-xl focus:bg-primary-500 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-slate-950 focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[350] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[#050505] focus:shadow-lg"
         >
           Skip to main content
         </a>
@@ -149,7 +161,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={websiteJsonLd} />
         <Providers>
           <CustomCursor />
-          {children}
+          <div className="relative z-10">{children}</div>
         </Providers>
       </body>
     </html>

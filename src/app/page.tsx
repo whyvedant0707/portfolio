@@ -1,26 +1,48 @@
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
-import { Hero } from '@/components/sections/Hero';
-import { About } from '@/components/sections/About';
-import { Projects } from '@/components/sections/Projects';
+import { FloatingNav } from '@/components/v2/FloatingNav';
+import { StudioHero } from '@/components/v2/StudioHero';
+import { MissionStatement } from '@/components/v2/MissionStatement';
+import { CapabilitiesSection } from '@/components/v2/CapabilitiesSection';
+import { EditorialTimeline } from '@/components/v2/EditorialTimeline';
+import { SelectedWork } from '@/components/v2/SelectedWork';
+import { GithubHeatmap } from '@/components/v2/GithubHeatmap';
+import { ContactFooter } from '@/components/v2/ContactFooter';
 import { BlogPosts } from '@/components/sections/Blog';
-import { Contact } from '@/components/sections/Contact';
+import { portfolio } from '@/data/portfolio';
 import { getAllPosts } from '@/lib/blog';
+import { getGitHubContributions, getLiveRepoStats } from '@/lib/github';
+
+export const revalidate = 3600;
 
 export default async function Home() {
-  const posts = await getAllPosts();
+  const repoTargets = portfolio.featuredProjects
+    .filter((p): p is typeof p & { repoOwner: string; repoName: string } =>
+      Boolean(p.repoOwner && p.repoName)
+    )
+    .map((p) => ({ owner: p.repoOwner, name: p.repoName }));
+
+  const [posts, contributions, repoStats] = await Promise.all([
+    getAllPosts(),
+    getGitHubContributions(portfolio.profile.githubHandle),
+    getLiveRepoStats(repoTargets),
+  ]);
 
   return (
     <>
-      <Navbar />
-      <main className="min-h-screen" id="main-content">
-        <Hero />
-        <About />
-        <Projects />
+      <FloatingNav />
+      <main id="main-content" className="min-h-screen bg-transparent">
+        <StudioHero />
+        <MissionStatement />
+        <CapabilitiesSection />
+        <EditorialTimeline />
+        <SelectedWork
+          projects={portfolio.featuredProjects}
+          roadmapProjects={portfolio.roadmapProjects}
+          repoStats={repoStats}
+        />
+        <GithubHeatmap data={contributions} />
         <BlogPosts posts={posts} />
-        <Contact />
       </main>
-      <Footer />
+      <ContactFooter />
     </>
   );
 }

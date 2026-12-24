@@ -8,8 +8,8 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
         className="w-full h-full p-5 bg-gradient-to-br from-[#06121E] via-[#0B1426] to-[#080C17] flex flex-col justify-between gap-3"
       >
         <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-          <span className="flex items-center gap-1.5 text-primary-300">
-            <span className="h-2 w-2 rounded-full bg-primary-400" />
+          <span className="flex items-center gap-1.5 text-sky-300">
+            <span className="h-2 w-2 rounded-full bg-sky-400" />
             primordial / wcag-audit
           </span>
           <span className="rounded bg-emerald-500/15 border border-emerald-400/25 px-1.5 py-0.5 text-emerald-300">
@@ -25,9 +25,7 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
             <code className="text-[10px] font-mono text-slate-200 leading-snug">
               {'<img src="hero.png">'}
             </code>
-            <span className="text-[9px] font-mono text-rose-300/80">
-              WCAG 1.1.1 · Serious
-            </span>
+            <span className="text-[9px] font-mono text-rose-300/80">WCAG 1.1.1 · Serious</span>
           </div>
 
           <div className="rounded-lg border border-emerald-400/30 bg-emerald-500/5 p-2.5 flex flex-col justify-between">
@@ -45,7 +43,83 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
 
         <div className="flex items-center justify-between text-[9px] font-mono text-slate-400 border-t border-white/[0.08] pt-2">
           <span>Playwright + Axe-core</span>
-          <span className="text-primary-300">Zod Validated</span>
+          <span className="text-sky-300">Zod Validated</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'leadgen') {
+    return (
+      <div
+        aria-hidden="true"
+        className="w-full h-full p-5 bg-gradient-to-br from-[#0F0A1E] via-[#0D1022] to-[#080B14] flex flex-col justify-between gap-3"
+      >
+        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <span className="text-indigo-300">leadgen / analyze-leads</span>
+          <span className="rounded bg-indigo-500/15 border border-indigo-400/25 px-1.5 py-0.5 text-indigo-300">
+            Supabase
+          </span>
+        </div>
+
+        <div className="space-y-2 my-auto">
+          {[
+            { name: 'Candidate CSV Import', meta: 'Deduplicated · Filtered', ok: true },
+            { name: 'Website Signal Validator', meta: 'Source URL + Timestamp', ok: true },
+            { name: 'Evidence Persistence', meta: 'PostgreSQL / RLS Scoped', ok: true },
+          ].map((row) => (
+            <div
+              key={row.name}
+              className="flex items-center justify-between rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-2"
+            >
+              <span className="text-[11px] font-medium text-slate-100">{row.name}</span>
+              <span className="text-[9px] font-mono text-emerald-300">{row.meta}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between text-[9px] font-mono text-slate-400 border-t border-white/[0.08] pt-2">
+          <span>Next.js + Vitest</span>
+          <span className="text-indigo-300">Live on Vercel</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'netflix-db') {
+    const bars = [
+      { label: 'Before (30Q)', width: '100%', val: '13,552 ms', tone: 'bg-rose-400/70' },
+      { label: 'After (30Q)', width: '6%', val: '748 ms (18.1×)', tone: 'bg-emerald-400' },
+      { label: 'R19 Base', width: '94%', val: '12,718 ms', tone: 'bg-amber-400/70' },
+      { label: 'R19 Tuned', width: '2%', val: '40.9 ms (311×)', tone: 'bg-sky-400' },
+    ];
+    return (
+      <div
+        aria-hidden="true"
+        className="w-full h-full p-5 bg-gradient-to-br from-[#161006] via-[#121118] to-[#08090F] flex flex-col justify-between gap-3"
+      >
+        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <span className="text-amber-300">de_project / explain-analyze</span>
+          <span className="text-emerald-300">4.01M rows</span>
+        </div>
+
+        <div className="space-y-2.5 my-auto">
+          {bars.map((bar) => (
+            <div key={bar.label} className="space-y-1">
+              <div className="flex items-center justify-between text-[10px] font-mono">
+                <span className="text-slate-300">{bar.label}</span>
+                <span className="text-slate-200">{bar.val}</span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-white/[0.07] overflow-hidden">
+                <div className={`h-full rounded-full ${bar.tone}`} style={{ width: bar.width }} />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-between text-[9px] font-mono text-slate-400 border-t border-white/[0.08] pt-2">
+          <span>PostgreSQL 15+ · PLpgSQL</span>
+          <span className="text-amber-300">29/30 targets met</span>
         </div>
       </div>
     );
@@ -66,7 +140,7 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
           <div className="flex-1 rounded-md border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-slate-300 truncate">
             search: &quot;sci-fi&quot; · debounced
           </div>
-          <span className="rounded-md border border-accent-400/30 bg-accent-500/15 px-2 py-1 text-accent-300">
+          <span className="rounded-md border border-indigo-400/30 bg-indigo-500/15 px-2 py-1 text-indigo-300">
             OMDb API
           </span>
         </div>
@@ -80,10 +154,10 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
               <div
                 className={`h-10 rounded-md mb-1.5 ${
                   idx === 0
-                    ? 'bg-gradient-to-br from-primary-500/35 to-accent-500/20'
+                    ? 'bg-gradient-to-br from-sky-500/35 to-indigo-500/20'
                     : idx === 1
-                      ? 'bg-gradient-to-br from-accent-500/35 to-indigo-500/20'
-                      : 'bg-gradient-to-br from-amber-500/30 to-primary-500/20'
+                      ? 'bg-gradient-to-br from-indigo-500/35 to-purple-500/20'
+                      : 'bg-gradient-to-br from-amber-500/30 to-sky-500/20'
                 }`}
               />
               <div>
@@ -98,7 +172,7 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
 
         <div className="flex items-center justify-between text-[9px] font-mono text-slate-400 border-t border-white/[0.08] pt-2">
           <span>filter() · sort() · dark mode</span>
-          <span className="text-accent-300">localStorage favs</span>
+          <span className="text-indigo-300">localStorage favs</span>
         </div>
       </div>
     );

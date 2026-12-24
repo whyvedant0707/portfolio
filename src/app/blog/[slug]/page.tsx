@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Calendar, Clock, Linkedin, List } from 'lucide-react';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
+import { FloatingNav } from '@/components/v2/FloatingNav';
+import { ContactFooter } from '@/components/v2/ContactFooter';
 import { Badge } from '@/components/ui/Badge';
 import { JsonLd } from '@/components/ui/JsonLd';
 import { XLogoIcon } from '@/components/ui/SocialIcons';
@@ -76,7 +76,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
   return (
     <>
       <JsonLd data={jsonLdData} />
-      <Navbar />
+      <FloatingNav />
 
       <main id="main-content" className="relative pt-28 pb-20 min-h-screen">
         <div
@@ -208,7 +208,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
         </div>
       </main>
 
-      <Footer />
+      <ContactFooter />
     </>
   );
 }

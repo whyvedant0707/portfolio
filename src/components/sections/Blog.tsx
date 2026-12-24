@@ -26,7 +26,7 @@ export function BlogPosts({ posts }: { posts: BlogPostMeta[] }) {
   return (
     <section
       id="blog"
-      className="section border-y border-slate-200/70 dark:border-white/[0.06] bg-slate-100/50 dark:bg-[#090D16]/70"
+      className="section border-t border-slate-900/10 dark:border-white/10 bg-transparent"
       aria-labelledby="blog-heading"
     >
       <div className="container-custom">

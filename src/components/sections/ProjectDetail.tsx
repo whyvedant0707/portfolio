@@ -19,6 +19,7 @@ import {
 import { Badge } from '@/components/ui/Badge';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
 import { ProjectVisual } from '@/components/ui/ProjectVisual';
+import { SystemArchitectureDiagram } from '@/components/v2/SystemArchitectureDiagram';
 import type { ProjectItem, ProjectStatus } from '@/data/projects';
 import { cn } from '@/lib/utils';
 
@@ -59,11 +60,11 @@ export function ProjectDetail({ project, prevProject, nextProject }: ProjectDeta
 
       <div className="container-custom relative z-10 max-w-5xl">
         <Link
-          href="/#projects"
+          href="/#work"
           className="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors mb-8"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Projects
+          Back to Selected Work
         </Link>
 
         <motion.div
@@ -140,18 +141,10 @@ export function ProjectDetail({ project, prevProject, nextProject }: ProjectDeta
             Architecture &amp; Key Challenge
           </h2>
 
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white/70 dark:bg-[#0C101A]/75 p-4">
-            {project.architectureChallenge.workflow.map((step, i) => (
-              <div key={step} className="flex items-center gap-2">
-                <span className="rounded-lg border border-primary-500/25 bg-primary-500/10 px-3 py-1 font-mono text-xs font-medium text-primary-700 dark:text-primary-300">
-                  {step}
-                </span>
-                {i < project.architectureChallenge.workflow.length - 1 && (
-                  <ArrowRight className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                )}
-              </div>
-            ))}
-          </div>
+          <SystemArchitectureDiagram
+            nodes={project.systemNodes}
+            projectTitle={project.title}
+          />
 
           <div className="grid md:grid-cols-2 gap-5">
             <SpotlightCard className="p-6">

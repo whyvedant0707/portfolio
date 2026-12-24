@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
+import { FloatingNav } from '@/components/v2/FloatingNav';
+import { ContactFooter } from '@/components/v2/ContactFooter';
 import { ProjectDetail } from '@/components/sections/ProjectDetail';
 import { allProjects, getProjectById, getAdjacentProjects } from '@/data/projects';
 
@@ -42,11 +42,11 @@ export default function ProjectPage({ params }: PageProps) {
 
   return (
     <>
-      <Navbar />
+      <FloatingNav />
       <main id="main-content" className="min-h-screen">
         <ProjectDetail project={project} prevProject={prev} nextProject={next} />
       </main>
-      <Footer />
+      <ContactFooter />
     </>
   );
 }
