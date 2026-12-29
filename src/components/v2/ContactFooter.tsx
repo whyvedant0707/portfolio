@@ -27,6 +27,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { Button } from '@/components/ui/Button';
 import { XLogoIcon } from '@/components/ui/SocialIcons';
 import { MagneticButton } from '@/components/v2/MagneticButton';
+import { TelemetryPill } from '@/components/v2/TelemetryPill';
 import { portfolio } from '@/data/portfolio';
 
 interface FormState {
@@ -135,13 +136,7 @@ export function ContactFooter() {
       <div className="container-custom relative z-10">
         {/* Top Availability Row */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-            <span className="relative flex h-2 w-2" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            <span>{portfolio.profile.availability}</span>
-          </div>
+          <TelemetryPill />
 
           <button
             type="button"

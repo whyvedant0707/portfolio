@@ -1,0 +1,70 @@
+---
+title: 'Cutting a 4.01M-Row PostgreSQL Workload by 18.1× with EXPLAIN ANALYZE'
+excerpt: 'How Team T0147 dropped a 30-query Netflix-style PostgreSQL 15+ workload from 13,552 ms to 748 ms, fixed a silent empty-result bug, and hit 29/30 targets at 4.01M viewing rows.'
+date: '2026-04-12'
+readTime: '6 min'
+category: 'Databases'
+tags: ['PostgreSQL', 'PLpgSQL', 'EXPLAIN ANALYZE', 'Indexing']
+status: 'published'
+---
+
+When a relational schema looks clean on 1,000 rows, sequential scans hide behind fast memory caches. Scale viewing history to **200,401 seed rows**—and then **4,012,819 rows**—and the exact same analytical queries stall for double-digit seconds.
+
+As part of **Team T0147** (Rachit Masiwal, Akshay, and Vedant Asutkar) at Newton School of Technology, we engineered and benchmarked a normalized **PostgreSQL 15+** streaming workload (`masiwalrachit/DE_Project_2026`) with a strict rule: **measure first, archive raw `EXPLAIN` plans, and verify correctness alongside latency.**
+
+## Benchmark Summary
+
+Using a shell harness that executes each query three times and averages wall-clock latency:
+
+| Metric | Baseline | Optimized | Change |
+| --- | --- | --- | --- |
+| Full 30-query workload (seed) | `13,552.437 ms` | `748.459 ms` | **18.1× faster** |
+| Single query `R19` | `12,718.282 ms` | `40.886 ms` | **311.1× faster** |
+| `R13` correctness check | `0` rows (logic bug) | `8` unwatched episodes | **Fixed** |
+| Scalability (`4,012,819` rows) | Unbounded scans | `29 / 30` targets met | **Verified** |
+
+## 1. Measure Baseline Plans Before Touching Indexes
+
+Adding speculative indexes to every foreign key slows down writes and bloats disk without guaranteeing the planner uses them. Our workflow separated benchmarking into repeatable stages:
+
+1. Build the normalized schema covering users, titles, episodes, viewing history, and billing with strict keys and integrity constraints.
+2. Run all 30 workload queries via a `psql` shell script and capture raw `EXPLAIN` output before changing anything.
+3. Rank queries by total contribution to runtime—`R19` alone accounted for **93.8%** (`12,718.282 ms` of `13,552.437 ms`) of the seed baseline.
+
+```sql
+-- Illustrative diagnostic workflow used against our PostgreSQL 15+ workload
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT /* target analytical query */;
+```
+
+Reading the actual row estimates alongside buffer reads immediately exposed where the planner fell back to repeated sequential scans and expensive nested loops on viewing history.
+
+## 2. Composite Indexing, Query Rewrites, and Planner Stats
+
+Once bottlenecks were isolated, we applied three coordinated fixes:
+
+- **Targeted composite indexes** aligned to actual `WHERE`, `JOIN`, and ordering predicates rather than single-column defaults.
+- **Query rewrites** removing redundant anti-join/subquery patterns that forced PostgreSQL to re-scan millions of viewing records—and fixing a silent logic bug in **`R13`** where the original query returned an empty set instead of the expected **8 unwatched episodes**.
+- **`VACUUM` and `ANALYZE`** refreshes after bulk loads so planner histograms reflected real row distributions instead of stale estimates.
+
+```sql
+-- Illustrative pattern: refresh planner statistics after bulk ingest
+VACUUM ANALYZE viewing_history;
+```
+
+That combination collapsed `R19` from **`12,718.282 ms` → `40.886 ms`** (**311.1× faster**) and pulled the entire 30-query suite under a second (**`748.459 ms`**).
+
+## 3. Stress-Testing at 4.01M Viewing Rows
+
+Fast seed timings do not prove scalability. We generated a large dataset containing **4,012,819 viewing rows** and re-ran the benchmark harness:
+
+- **29 out of 30** workload targets passed their latency thresholds under the 4M-row distribution.
+- For the heavy write path **`W04`** (a single-transaction bulk insert of **424,960 invoices**), we documented an explicit batching strategy to keep transaction memory, lock duration, and WAL spikes bounded.
+
+## Key Takeaways
+
+1. **Speed without correctness is a bug.** Checking expected outputs caught `R13`'s empty-result error before optimization masked it.
+2. **One query can dominate your tail latency.** Optimizing `R19` yielded most of the 18.1× aggregate gain.
+3. **Archive raw plans in Git.** Committing before/after `EXPLAIN` output turns performance claims into auditable engineering evidence.
+
+Explore the full project breakdown in [Netflix Streaming DB](/projects/netflix-db) or browse the team repository on [GitHub](https://github.com/masiwalrachit/DE_Project_2026).

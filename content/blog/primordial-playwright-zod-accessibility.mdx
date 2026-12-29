@@ -1,0 +1,53 @@
+---
+title: 'Building Primordial: Schema-Validated AI Accessibility Patches with Playwright & Zod'
+excerpt: 'Inside our CoNSTruct 2.0 hackathon architecture: scanning live rendered DOMs with Playwright + Axe-core, constraining LLM fixes with Zod, and verifying patches inside an isolated DOM snapshot.'
+date: '2026-03-18'
+readTime: '6 min'
+category: 'AI & Tooling'
+tags: ['Playwright', 'Axe-core', 'Zod', 'Next.js']
+status: 'published'
+---
+
+Automated accessibility checkers are good at listing WCAG violations, and LLMs are good at suggesting HTML fixes—but combining them naively fails in production. Raw static HTML misses client-rendered state, and blindly trusting free-form AI snippets risks introducing broken markup or claiming a fix worked without proof.
+
+During **CoNSTruct 2.0** (Replit × Newton School of Technology Product × AI Hackathon), **Team Primordial** (Sanprit Danav, Vedant Asutkar, Manisha Jain, and Prince Chhikara) built **Primordial** (`whyvedant0707/Primordial`) around a stricter loop: **Render → Scan → Schema-Validate → Verify in Isolation.**
+
+## Four-Stage Pipeline Architecture
+
+Instead of stuffing scanning and AI generation into one fragile endpoint, we separated the dashboard from the verification pipeline:
+
+1. **Audit Dashboard (`Next.js` + `React` + `TypeScript`)** — accepts a public URL, renders severity-ranked WCAG 2.0/2.1 Level A & AA issues with visual bounding-box highlights, and tracks human review steps.
+2. **Scan Engine (`Express.js` + `Playwright` + `Axe-core`)** — opens the target URL in headless Chromium so Axe-core inspects the *rendered* DOM rather than raw HTML source.
+3. **AI Remediation Layer (`Zod` + `Gemini / OpenAI`)** — generates contextual HTML/ARIA fixes constrained by a strict Zod schema, with a **20-second single-request timeout** and deterministic fallback templates whenever no AI provider key is configured.
+4. **Isolated DOM Verifier** — applies proposed patches inside an isolated DOM snapshot, re-runs Axe-core, and compares before/after evidence without mutating any live website.
+
+## Enforcing Strict Contracts on LLM Output
+
+Developer tools cannot execute or render arbitrary prose returned from a language model. Wrapping every remediation response in **Zod** guarantees that the UI and verifier only receive structured fields with predictable types:
+
+```typescript
+// Illustrative schema pattern separating patch validation from UI rendering
+import { z } from 'zod';
+
+const RemediationPatchSchema = z.object({
+  ruleId: z.string(),
+  selector: z.string(),
+  explanation: z.string(),
+  patchedHtml: z.string(),
+  verificationNotes: z.string(),
+});
+```
+
+If an upstream provider times out past **20 seconds**, returns malformed JSON, or lacks an API key in local development, the API categorizes the error safely and falls back to deterministic remediation templates instead of crashing the audit flow.
+
+## Evidence Over "AI Fixed It" Claims
+
+The most important guardrail in Primordial is what it refuses to do: **it never claims a violation is resolved if baseline evidence is unavailable.** Re-running Axe-core on the isolated snapshot after applying a patch surfaces two honest states—verified improvement with zero new regressions, or unresolved issues requiring manual attention.
+
+Alongside automated checks, we kept a dedicated **Human Review Checklist** covering keyboard traps, focus order, and semantic meaning, because automated scanners only cover a subset of real-world accessibility.
+
+## Optional Persistence & Clean Boundaries
+
+Scan history persists cleanly to **MongoDB** with a **7-day TTL index** scoped to authenticated sessions when configured, while keeping the core scanner, Express API, and Next.js dashboard decoupled for rapid iteration during the hackathon.
+
+Read the full architecture breakdown in [Primordial](/projects/primordial), inspect the code on [GitHub](https://github.com/whyvedant0707/Primordial), or try the [live deployment](https://primordial-princechhikara.replit.app/).

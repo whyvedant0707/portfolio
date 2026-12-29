@@ -22,8 +22,13 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
             <span className="text-[9px] font-mono uppercase tracking-wider text-rose-300">
               Before · Violation
             </span>
-            <code className="text-[10px] font-mono text-slate-200 leading-snug">
-              {'<img src="hero.png">'}
+            <code className="inline-block w-fit max-w-full rounded-md border border-rose-400/35 bg-[#050911]/85 px-2 py-1 text-[10px] font-mono leading-snug shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] break-all">
+              <span className="text-slate-500">&lt;</span>
+              <span className="text-rose-300">img</span>{' '}
+              <span className="text-sky-300">src</span>
+              <span className="text-slate-500">=</span>
+              <span className="text-amber-200">&quot;hero.png&quot;</span>
+              <span className="text-slate-500">&gt;</span>
             </code>
             <span className="text-[9px] font-mono text-rose-300/80">WCAG 1.1.1 · Serious</span>
           </div>
@@ -32,8 +37,13 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
             <span className="text-[9px] font-mono uppercase tracking-wider text-emerald-300">
               After · AI Patch
             </span>
-            <code className="text-[10px] font-mono text-slate-200 leading-snug">
-              {'<img alt="Dashboard">'}
+            <code className="inline-block w-fit max-w-full rounded-md border border-emerald-400/35 bg-[#050911]/85 px-2 py-1 text-[10px] font-mono leading-snug shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] break-all">
+              <span className="text-slate-500">&lt;</span>
+              <span className="text-emerald-300">img</span>{' '}
+              <span className="text-sky-300">alt</span>
+              <span className="text-slate-500">=</span>
+              <span className="text-emerald-200">&quot;Dashboard&quot;</span>
+              <span className="text-slate-500">&gt;</span>
             </code>
             <span className="text-[9px] font-mono text-emerald-300/80">
               Axe-core · 0 regressions

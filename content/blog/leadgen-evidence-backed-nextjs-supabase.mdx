@@ -1,0 +1,51 @@
+---
+title: 'Architecting Evidence-Backed Lead Validation in Next.js & Supabase'
+excerpt: 'How our team designed a transparent agency prospecting workflow with CSV deduplication, deterministic website checks, RLS-scoped Supabase persistence, and strict documentation boundaries.'
+date: '2026-02-22'
+readTime: '5 min'
+category: 'Full-Stack'
+tags: ['Next.js', 'Supabase', 'TypeScript', 'Vitest']
+status: 'published'
+---
+
+Most lead-generation tools treat prospecting like a black box: dump a scraped spreadsheet, assign an opaque score, and expect small web agencies to pitch businesses without proof of what is actually wrong with their site.
+
+In **LeadGen** (`masiwalrachit/LeadGen_AP_2026`), collaborating with Rachit Masiwal and Akshay, we built a **Next.js App Router + TypeScript + Supabase** platform designed around a simpler engineering principle: **every claim stored in the database must trace back to a verifiable observation.**
+
+## Splitting Discovery From Analysis
+
+Early product boundaries kept multi-contributor PRs clean across **50+ team commits**. We split the interface into two distinct surfaces:
+
+- **Find Leads** — authentication, code-based workspace onboarding, and CSV candidate ingestion with deduplication plus industry and location filtering.
+- **Analyze Leads** — deterministic checks against public candidate websites, surfacing extracted signals, source URLs, timestamps, and which validator produced each result.
+
+Separating ingestion from evaluation prevents slow external HTTP checks from blocking basic list management and makes individual pipeline stages straightforward to test with **Vitest**.
+
+## Storing Traceable Evidence in Supabase / PLpgSQL
+
+Rather than storing a single mutable score column, each observation maps back to relational records scoped to the agency workspace via Supabase auth and **PostgreSQL Row-Level Security (RLS)**:
+
+```sql
+-- Illustrative relational evidence pattern (scoped per workspace)
+CREATE TABLE lead_observations (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace_id uuid NOT NULL,
+  source_url text NOT NULL,
+  validator_name text NOT NULL,
+  observed_at timestamptz NOT NULL DEFAULT now()
+);
+```
+
+Recording `source_url`, `validator_name`, and `observed_at` forces the product to stay honest: if a site fails to respond or lacks a signal, the UI reports missing evidence rather than fabricating a finding.
+
+## Guardrails for Multi-Contributor Repos
+
+Technical clarity was just as important as code structure. The repository pairs TypeScript, ESLint, and Vitest checks with explicit boundary docs—`README`, `PRODUCT.md`, `DESIGN.md`, and `CONTRIBUTING.md`—so contributors share the same definition of evidence honesty and UI scope before opening a pull request.
+
+## Key Takeaways
+
+1. **Product contracts reduce rework.** Documenting non-negotiable evidence rules prevented scope creep toward unreliable scraping.
+2. **Deterministic validators build user trust.** Agencies can click straight through to the URL and timestamp behind every recommendation.
+3. **Ship a clean vertical slice.** Getting onboarding, CSV import, validation, and Supabase persistence live on Vercel early revealed real-world edge cases fast.
+
+View the full system architecture in [LeadGen](/projects/leadgen), explore the repo on [GitHub](https://github.com/masiwalrachit/LeadGen_AP_2026), or open the [live Vercel app](https://lead-gen-ten-henna.vercel.app).

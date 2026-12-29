@@ -2,24 +2,22 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Calendar, Clock, ArrowRight, Code, Brain, Terminal, BookOpen } from 'lucide-react';
+import { Calendar, Clock, ArrowRight, Code, Database, ShieldCheck, BookOpen } from 'lucide-react';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
 import { Badge } from '@/components/ui/Badge';
 import type { BlogPostMeta } from '@/lib/blog';
 import { formatDate } from '@/lib/utils';
 
 const categoryStyles = {
-  'Full-Stack': 'primary',
-  'DS&A': 'accent',
-  DevTools: 'success',
-  Algorithms: 'warning',
+  Databases: 'warning',
+  'AI & Tooling': 'primary',
+  'Full-Stack': 'success',
 } as const;
 
 const categoryIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+  Databases: Database,
+  'AI & Tooling': ShieldCheck,
   'Full-Stack': Code,
-  'DS&A': Brain,
-  DevTools: Terminal,
-  Algorithms: Brain,
 };
 
 export function BlogPosts({ posts }: { posts: BlogPostMeta[] }) {
@@ -42,8 +40,8 @@ export function BlogPosts({ posts }: { posts: BlogPostMeta[] }) {
             Writing to sharpen thinking
           </h2>
           <p className="section-subtitle mx-auto">
-            Technical deep dives on type-safe full-stack systems, dynamic programming patterns,
-            algorithm visualization, and developer tooling.
+            Technical deep dives from shipped projects—covering PostgreSQL query tuning,
+            schema-validated AI accessibility tooling, and evidence-backed Next.js systems.
           </p>
         </motion.div>
 
@@ -55,7 +53,7 @@ export function BlogPosts({ posts }: { posts: BlogPostMeta[] }) {
             </p>
           </SpotlightCard>
         ) : (
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {posts.map((post, index) => {
               const Icon = categoryIcons[post.category] || BookOpen;
               const badgeVariant =

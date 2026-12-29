@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { Search, Sun, Moon, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '@/components/ui/ThemeCustomizer';
+import { TelemetryPill } from '@/components/v2/TelemetryPill';
 import { portfolio } from '@/data/portfolio';
 import { cn } from '@/lib/utils';
 
@@ -19,22 +20,6 @@ export function FloatingNav() {
   const pathname = usePathname();
   const { resolvedMode, setMode } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [istTime, setIstTime] = useState<string>('');
-
-  useEffect(() => {
-    const formatter = new Intl.DateTimeFormat('en-IN', {
-      timeZone: 'Asia/Kolkata',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    });
-
-    const update = () => setIstTime(formatter.format(new Date()));
-    update();
-    const id = setInterval(update, 1000);
-    return () => clearInterval(id);
-  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -102,38 +87,8 @@ export function FloatingNav() {
             className="hidden lg:block h-4 w-px bg-slate-900/10 dark:bg-white/10"
           />
 
-          {/* Real-Time Telemetry & Status Pill (desktop + tablet) */}
-          <div
-            className="hidden lg:inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/[0.08] px-2.5 py-1 text-[10px] font-mono text-emerald-700 dark:text-emerald-300 shrink-0"
-            aria-label="Availability status and local time"
-          >
-            <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-80" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            </span>
-            <span className="whitespace-nowrap">Available for SWE Roles</span>
-            <span aria-hidden="true" className="text-emerald-500/40">
-              |
-            </span>
-            <span className="tabular-nums text-slate-700 dark:text-white/75 min-w-[68px]">
-              {istTime ? `${istTime} IST` : '--:--:-- IST'}
-            </span>
-          </div>
-
-          {/* Compact Mobile Status Dot + IST */}
-          <span
-            className="inline-flex lg:hidden items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/[0.08] px-2 py-1 font-mono text-[10px] text-emerald-700 dark:text-emerald-300 shrink-0"
-            aria-label="Available for SWE roles"
-          >
-            <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-80" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            </span>
-            <span className="hidden sm:inline tabular-nums">
-              {istTime ? `${istTime.slice(0, 5)} IST` : 'SWE'}
-            </span>
-            <span className="sm:hidden">SWE</span>
-          </span>
+          {/* Real-Time Telemetry & Status Pill (single DOM instance across breakpoints) */}
+          <TelemetryPill responsive className="py-1 px-2.5" />
 
           {/* Cmd + K Trigger */}
           <button
@@ -180,13 +135,10 @@ export function FloatingNav() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.96 }}
               transition={{ duration: 0.18 }}
-              className="liquid-glass-strong md:hidden mt-2 w-60 rounded-2xl p-2"
+              className="liquid-glass-strong md:hidden mt-2 w-[min(calc(100vw-1.5rem),21.5rem)] rounded-2xl p-2"
             >
-              <div className="mb-1.5 flex items-center justify-between px-3 py-1.5 font-mono text-[10px] text-emerald-600 dark:text-emerald-300 border-b border-slate-900/10 dark:border-white/10">
-                <span>Available · SWE</span>
-                <span className="tabular-nums text-slate-500 dark:text-white/60">
-                  {istTime ? `${istTime} IST` : 'IST'}
-                </span>
+              <div className="mb-1.5 pb-1.5 border-b border-slate-900/10 dark:border-white/10">
+                <TelemetryPill className="w-full justify-center rounded-xl gap-x-2 text-[9px] tracking-[0.06em] px-2 py-1.5" />
               </div>
               {navLinks.map((link) => (
                 <Link

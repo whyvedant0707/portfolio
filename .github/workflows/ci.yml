@@ -51,24 +51,42 @@ jobs:
         env:
           NEXT_PUBLIC_SITE_URL: https://vedantasutkar.dev
 
-  # Deploy to Vercel on merge to main
+  # Deploy to Vercel via CLI when VERCEL_TOKEN is configured;
+  # otherwise skip so Vercel's native GitHub integration handles production deploys.
   deploy:
     name: Deploy to Vercel
     runs-on: ubuntu-latest
     needs: build
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
+      - name: Check VERCEL_TOKEN secret
+        id: check_token
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "VERCEL_TOKEN secret not set — skipping CLI deploy (handled by Vercel Git integration)."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout repository
+        if: steps.check_token.outputs.configured == 'true'
         uses: actions/checkout@v4
 
       - name: Install Vercel CLI
+        if: steps.check_token.outputs.configured == 'true'
         run: npm i -g vercel@latest
 
       - name: Pull Vercel Environment
-        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+        if: steps.check_token.outputs.configured == 'true'
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
 
       - name: Build Project Artifacts
-        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+        if: steps.check_token.outputs.configured == 'true'
+        run: vercel build --prod --token="$VERCEL_TOKEN"
 
       - name: Deploy Project Artifacts to Vercel
-        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+        if: steps.check_token.outputs.configured == 'true'
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
