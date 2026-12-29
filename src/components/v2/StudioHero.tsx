@@ -10,11 +10,18 @@ import { Lightbulb, LightbulbOff, ArrowDownRight, FileDown, Copy, Check } from '
 import { useTheme } from '@/components/ui/ThemeCustomizer';
 import { MagneticButton } from '@/components/v2/MagneticButton';
 import { ScrambleText } from '@/components/v2/ScrambleText';
+import { WebGLErrorBoundary } from '@/components/v2/WebGLErrorBoundary';
 import { portfolio } from '@/data/portfolio';
 import { cn } from '@/lib/utils';
 
 const HeroNeuralCore = dynamic(() => import('@/components/v2/HeroNeuralCore'), {
   ssr: false,
+  loading: () => (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_55%_45%,rgba(16,185,129,0.08),rgba(56,189,248,0.05)_38%,transparent_70%)]"
+    />
+  ),
 });
 
 export function StudioHero() {
@@ -73,8 +80,17 @@ export function StudioHero() {
         className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-40 dark:opacity-55 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_40%,black_25%,transparent_100%)]"
       />
 
-      {/* Interactive 3D WebGL Neural / Particle Core (CSS fallback < 768px) */}
-      <HeroNeuralCore isDark={resolvedMode === 'dark'} lampOn={lampOn} />
+      {/* Interactive 3D WebGL Neural / Particle Core (ErrorBoundary + CSS fallback) */}
+      <WebGLErrorBoundary
+        fallback={
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_55%_45%,rgba(16,185,129,0.11),rgba(56,189,248,0.06)_40%,transparent_72%)]"
+          />
+        }
+      >
+        <HeroNeuralCore isDark={resolvedMode === 'dark'} lampOn={lampOn} />
+      </WebGLErrorBoundary>
 
       {/* Interactive cursor spotlight */}
       <motion.div

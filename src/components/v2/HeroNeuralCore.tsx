@@ -1,31 +1,16 @@
 'use client';
 
-import { Component, ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { WebGLErrorBoundary, isWebGLAvailable } from '@/components/v2/WebGLErrorBoundary';
 
 interface HeroNeuralCoreProps {
   isDark?: boolean;
   lampOn?: boolean;
 }
 
-class WebGLErrorBoundary extends Component<
-  { fallback: ReactNode; children: ReactNode },
-  { hasError: boolean }
-> {
-  state = { hasError: false };
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  render() {
-    if (this.state.hasError) return this.props.fallback;
-    return this.props.children;
-  }
-}
-
-function NeuralMeshFallback({ lampOn = true }: { lampOn?: boolean }) {
+export function NeuralMeshFallback({ lampOn = true }: { lampOn?: boolean }) {
   return (
     <div
       aria-hidden="true"
@@ -198,6 +183,7 @@ export default function HeroNeuralCore({ isDark = true, lampOn = true }: HeroNeu
   const containerRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
   const [canWebGL, setCanWebGL] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
   const [inView, setInView] = useState(true);
   const [pageVisible, setPageVisible] = useState(true);
 
@@ -210,17 +196,7 @@ export default function HeroNeuralCore({ isDark = true, lampOn = true }: HeroNeu
         setCanWebGL(false);
         return;
       }
-
-      try {
-        const probe = document.createElement('canvas');
-        const ctx =
-          probe.getContext('webgl2') ||
-          probe.getContext('webgl') ||
-          probe.getContext('experimental-webgl');
-        setCanWebGL(Boolean(ctx));
-      } catch {
-        setCanWebGL(false);
-      }
+      setCanWebGL(isWebGLAvailable());
     };
 
     evaluate();
@@ -267,13 +243,24 @@ export default function HeroNeuralCore({ isDark = true, lampOn = true }: HeroNeu
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
-      {canWebGL ? (
+      {canWebGL && !contextLost ? (
         <WebGLErrorBoundary fallback={<NeuralMeshFallback lampOn={lampOn} />}>
           <Canvas
             dpr={[1, 1.5]}
             frameloop={active ? 'always' : 'never'}
             camera={{ position: [0, 0, 5.6], fov: 45 }}
             gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+            onCreated={({ gl }) => {
+              const canvas = gl.domElement;
+              canvas.addEventListener(
+                'webglcontextlost',
+                (event) => {
+                  event.preventDefault();
+                  setContextLost(true);
+                },
+                { once: true }
+              );
+            }}
             className={`h-full w-full transition-opacity duration-700 ${
               lampOn ? 'opacity-100' : 'opacity-40'
             }`}

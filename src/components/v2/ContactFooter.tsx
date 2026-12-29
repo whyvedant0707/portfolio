@@ -31,10 +31,17 @@ import { useTheme } from '@/components/ui/ThemeCustomizer';
 import { MagneticButton } from '@/components/v2/MagneticButton';
 import { ScrambleText } from '@/components/v2/ScrambleText';
 import { TelemetryPill } from '@/components/v2/TelemetryPill';
+import { WebGLErrorBoundary } from '@/components/v2/WebGLErrorBoundary';
 import { portfolio } from '@/data/portfolio';
 
 const LocationGlobe = dynamic(() => import('@/components/v2/LocationGlobe'), {
   ssr: false,
+  loading: () => (
+    <div
+      aria-hidden="true"
+      className="liquid-glass h-[306px] w-[292px] rounded-[1.75rem] bg-[radial-gradient(circle_at_50%_50%,rgba(16,185,129,0.14),transparent_65%)]"
+    />
+  ),
 });
 
 interface FormState {
@@ -172,7 +179,20 @@ export function ContactFooter() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-8 shrink-0">
-            <LocationGlobe isDark={resolvedMode === 'dark'} />
+            <WebGLErrorBoundary
+              fallback={
+                <div className="liquid-glass rounded-[1.75rem] p-6 w-full max-w-[292px] text-center font-mono text-xs text-slate-600 dark:text-white/70">
+                  <p className="text-emerald-600 dark:text-emerald-300 font-semibold">
+                    INDIA · OPEN TO REMOTE
+                  </p>
+                  <p className="mt-1 text-[10px] text-slate-500 dark:text-white/50">
+                    28.99° N, 77.01° E
+                  </p>
+                </div>
+              }
+            >
+              <LocationGlobe isDark={resolvedMode === 'dark'} />
+            </WebGLErrorBoundary>
 
             <MagneticButton strength={0.32} className="shrink-0">
               <button

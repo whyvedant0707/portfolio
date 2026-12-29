@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import createGlobe from 'cobe';
 import { MapPin } from 'lucide-react';
+import { WebGLErrorBoundary, isWebGLAvailable } from '@/components/v2/WebGLErrorBoundary';
 
 const INDIA_LAT = 28.99;
 const INDIA_LON = 77.01;
@@ -37,12 +38,13 @@ function GlobeFallback({ istTime }: { istTime: string }) {
 
 export default function LocationGlobe({ isDark = true }: LocationGlobeProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
   const phiRef = useRef(INITIAL_PHI);
   const thetaRef = useRef(INITIAL_THETA);
   const dragStartRef = useRef<{ x: number; y: number; phi: number; theta: number } | null>(null);
   const [dragging, setDragging] = useState(false);
   const [canWebGL, setCanWebGL] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
   const [istTime, setIstTime] = useState('');
 
   useEffect(() => {
@@ -67,16 +69,7 @@ export default function LocationGlobe({ isDark = true }: LocationGlobeProps) {
         setCanWebGL(false);
         return;
       }
-      try {
-        const probe = document.createElement('canvas');
-        const ctx =
-          probe.getContext('webgl2') ||
-          probe.getContext('webgl') ||
-          probe.getContext('experimental-webgl');
-        setCanWebGL(Boolean(ctx));
-      } catch {
-        setCanWebGL(false);
-      }
+      setCanWebGL(isWebGLAvailable());
     };
     evaluate();
     media.addEventListener('change', evaluate);
@@ -88,15 +81,74 @@ export default function LocationGlobe({ isDark = true }: LocationGlobeProps) {
   }, []);
 
   useEffect(() => {
-    if (!canWebGL || !canvasRef.current || !wrapperRef.current) return;
+    if (!canWebGL || contextLost || !hostRef.current || !wrapperRef.current) return;
 
-    const canvas = canvasRef.current;
+    const host = hostRef.current;
+    // Create canvas imperatively because cobe@2.x reparents the canvas into its own
+    // wrapper div, which otherwise causes React removeChild NotFoundError on unmount.
+    host.replaceChildren();
+    const canvas = document.createElement('canvas');
+    canvas.width = 240;
+    canvas.height = 240;
+    canvas.setAttribute(
+      'aria-label',
+      'Interactive 3D globe pinned to Sonipat, India (28.99 N, 77.01 E)'
+    );
+    canvas.className = 'h-[220px] w-[220px] touch-none select-none cursor-grab';
+    host.appendChild(canvas);
+
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const size = 240;
     let frameId = 0;
+    let disposed = false;
     let inView = true;
     let pageVisible = document.visibilityState === 'visible';
     let globe: ReturnType<typeof createGlobe> | null = null;
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      disposed = true;
+      if (frameId) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+      setContextLost(true);
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      canvas.setPointerCapture(e.pointerId);
+      dragStartRef.current = {
+        x: e.clientX,
+        y: e.clientY,
+        phi: phiRef.current,
+        theta: thetaRef.current,
+      };
+      canvas.className = 'h-[220px] w-[220px] touch-none select-none cursor-grabbing';
+      setDragging(true);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!dragStartRef.current) return;
+      const dx = e.clientX - dragStartRef.current.x;
+      const dy = e.clientY - dragStartRef.current.y;
+      phiRef.current = dragStartRef.current.phi + dx * 0.0085;
+      thetaRef.current = Math.max(
+        -0.45,
+        Math.min(0.85, dragStartRef.current.theta + dy * 0.0065)
+      );
+    };
+
+    const onPointerEnd = () => {
+      dragStartRef.current = null;
+      canvas.className = 'h-[220px] w-[220px] touch-none select-none cursor-grab';
+      setDragging(false);
+    };
+
+    canvas.addEventListener('webglcontextlost', onContextLost, { once: true });
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerEnd);
+    canvas.addEventListener('pointercancel', onPointerEnd);
 
     try {
       globe = createGlobe(canvas, {
@@ -116,27 +168,35 @@ export default function LocationGlobe({ isDark = true }: LocationGlobeProps) {
         scale: 1.04,
       });
     } catch {
-      setCanWebGL(false);
+      host.replaceChildren();
+      setContextLost(true);
       return;
     }
 
     const tick = () => {
-      if (!inView || !pageVisible) {
+      if (disposed || !inView || !pageVisible) {
         frameId = 0;
         return;
       }
       if (!dragStartRef.current) {
         phiRef.current += 0.0032;
       }
-      globe?.update({
-        phi: phiRef.current,
-        theta: thetaRef.current,
-      });
+      try {
+        globe?.update({
+          phi: phiRef.current,
+          theta: thetaRef.current,
+        });
+      } catch {
+        disposed = true;
+        frameId = 0;
+        setContextLost(true);
+        return;
+      }
       frameId = requestAnimationFrame(tick);
     };
 
     const start = () => {
-      if (!frameId && inView && pageVisible) {
+      if (!disposed && !frameId && inView && pageVisible) {
         frameId = requestAnimationFrame(tick);
       }
     };
@@ -159,43 +219,28 @@ export default function LocationGlobe({ isDark = true }: LocationGlobeProps) {
     start();
 
     return () => {
+      disposed = true;
       if (frameId) cancelAnimationFrame(frameId);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerup', onPointerEnd);
+      canvas.removeEventListener('pointercancel', onPointerEnd);
       observer.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
-      globe?.destroy();
+      try {
+        globe?.destroy();
+      } catch {
+        // Ignore DOMException if WebGL context was already lost before unmount
+      }
+      host.replaceChildren();
     };
-  }, [canWebGL, isDark]);
-
-  const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragStartRef.current = {
-      x: e.clientX,
-      y: e.clientY,
-      phi: phiRef.current,
-      theta: thetaRef.current,
-    };
-    setDragging(true);
-  };
-
-  const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!dragStartRef.current) return;
-    const dx = e.clientX - dragStartRef.current.x;
-    const dy = e.clientY - dragStartRef.current.y;
-    phiRef.current = dragStartRef.current.phi + dx * 0.0085;
-    thetaRef.current = Math.max(
-      -0.45,
-      Math.min(0.85, dragStartRef.current.theta + dy * 0.0065)
-    );
-  };
-
-  const onPointerEnd = () => {
-    dragStartRef.current = null;
-    setDragging(false);
-  };
+  }, [canWebGL, contextLost, isDark]);
 
   return (
     <div
       ref={wrapperRef}
+      data-globe-dragging={dragging ? 'true' : 'false'}
       className="liquid-glass laser-beam-card relative rounded-[1.75rem] p-5 flex flex-col items-center gap-3 w-full max-w-[292px] shrink-0"
     >
       <span aria-hidden="true" className="hud-corner hud-corner-tl" />
@@ -211,20 +256,10 @@ export default function LocationGlobe({ isDark = true }: LocationGlobeProps) {
         <span>OPEN TO REMOTE</span>
       </div>
 
-      {canWebGL ? (
-        <canvas
-          ref={canvasRef}
-          width={240}
-          height={240}
-          aria-label="Interactive 3D globe pinned to Sonipat, India (28.99 N, 77.01 E)"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerEnd}
-          onPointerCancel={onPointerEnd}
-          className={`h-[220px] w-[220px] touch-none select-none ${
-            dragging ? 'cursor-grabbing' : 'cursor-grab'
-          }`}
-        />
+      {canWebGL && !contextLost ? (
+        <WebGLErrorBoundary fallback={<GlobeFallback istTime={istTime} />}>
+          <div ref={hostRef} className="relative h-[220px] w-[220px] overflow-hidden" />
+        </WebGLErrorBoundary>
       ) : (
         <GlobeFallback istTime={istTime} />
       )}
