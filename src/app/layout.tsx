@@ -149,7 +149,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-screen bg-slate-50 dark:bg-[#050505] font-sans">
-        <Preloader />
         <AmbientBackdrop />
         <a
           href="#main-content"
@@ -163,6 +162,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <CustomCursor />
           <div className="relative z-10">{children}</div>
         </Providers>
+        {/* Keep Preloader fixed overlay after main content in DOM order for SEO & text readers */}
+        <Preloader />
       </body>
     </html>
   );

@@ -3,7 +3,7 @@ export const profile = {
   firstName: 'Vedant',
   lastName: 'Asutkar',
   initials: 'VA',
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://vedantasutkar.dev',
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://portfolio-gdy9-eight.vercel.app',
   title: 'Software & Web Developer · B.Tech CS & AI (2nd Year)',
   university: 'Newton School of Technology',
   degree: 'B.Tech in Computer Science & AI',

@@ -49,7 +49,7 @@ jobs:
       - name: Build Next.js application
         run: npm run build
         env:
-          NEXT_PUBLIC_SITE_URL: https://vedantasutkar.dev
+          NEXT_PUBLIC_SITE_URL: https://portfolio-gdy9-eight.vercel.app
 
   # Deploy to Vercel via CLI when VERCEL_TOKEN is configured;
   # otherwise skip so Vercel's native GitHub integration handles production deploys.
