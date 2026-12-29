@@ -217,7 +217,9 @@
   .animate-mesh-a,
   .animate-mesh-b,
   .animate-mesh-c,
-  .arch-packet-line {
+  .arch-packet-line,
+  .laser-beam-card::before,
+  .laser-beam-card::after {
     animation: none !important;
   }
 }
@@ -360,4 +362,108 @@
 .arch-packet-line {
   stroke-dasharray: 5 9;
   animation: archPacketFlow 1.15s linear infinite;
+}
+
+/* ============================================================
+   Futuristic Laser Border Beam & HUD Corner Brackets
+   ============================================================ */
+@property --beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes beamRotate {
+  from {
+    --beam-angle: 0deg;
+  }
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+.laser-beam-card {
+  position: relative;
+}
+
+.laser-beam-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 230deg,
+    rgba(16, 185, 129, 0.55) 285deg,
+    rgba(56, 189, 248, 0.92) 330deg,
+    rgba(255, 255, 255, 0.85) 352deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.28;
+  transition: opacity 280ms ease;
+  animation: beamRotate 6.5s linear infinite;
+}
+
+.laser-beam-card:hover::after {
+  opacity: 0.95;
+  animation-duration: 3.4s;
+}
+
+.hud-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 15;
+  border-color: rgba(16, 185, 129, 0.45);
+  transition: border-color 260ms ease, transform 260ms ease;
+}
+
+.dark .hud-corner {
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.group\/hud:hover .hud-corner {
+  border-color: rgba(16, 185, 129, 0.95);
+}
+
+.hud-corner-tl {
+  top: 8px;
+  left: 8px;
+  border-top: 1.5px solid;
+  border-left: 1.5px solid;
+  border-top-left-radius: 6px;
+}
+
+.hud-corner-tr {
+  top: 8px;
+  right: 8px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+  border-top-right-radius: 6px;
+}
+
+.hud-corner-bl {
+  bottom: 8px;
+  left: 8px;
+  border-bottom: 1.5px solid;
+  border-left: 1.5px solid;
+  border-bottom-left-radius: 6px;
+}
+
+.hud-corner-br {
+  bottom: 8px;
+  right: 8px;
+  border-bottom: 1.5px solid;
+  border-right: 1.5px solid;
+  border-bottom-right-radius: 6px;
 }

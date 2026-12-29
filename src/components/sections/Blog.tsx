@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Calendar, Clock, ArrowRight, Code, Database, ShieldCheck, BookOpen } from 'lucide-react';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
 import { Badge } from '@/components/ui/Badge';
+import { ScrambleText } from '@/components/v2/ScrambleText';
 import type { BlogPostMeta } from '@/lib/blog';
 import { formatDate } from '@/lib/utils';
 
@@ -35,7 +36,9 @@ export function BlogPosts({ posts }: { posts: BlogPostMeta[] }) {
           transition={{ duration: 0.3 }}
           className="max-w-3xl mx-auto text-center mb-14"
         >
-          <p className="section-eyebrow">03 / Engineering Notes</p>
+          <p className="section-eyebrow">
+            <ScrambleText text="03 // Engineering Notes" />
+          </p>
           <h2 id="blog-heading" className="section-title">
             Writing to sharpen thinking
           </h2>

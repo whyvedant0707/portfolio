@@ -26,7 +26,7 @@ export const portfolio = {
   mission:
     'I build software that feels intentional under the hood and effortless on screen—combining type-safe full-stack engineering, disciplined database performance, and AI-assisted developer tooling.',
   editorialRoles: [
-    { prefix: 'Fullstack', accent: 'Architect' },
+    { prefix: 'Full-Stack', accent: 'Software Engineer' },
     { prefix: 'Software', accent: 'Developer' },
     { prefix: 'Systems', accent: 'Builder' },
     { prefix: 'CS & AI', accent: 'Undergraduate' },

@@ -1,4 +1,65 @@
+import { useId } from 'react';
 import type { ProjectVisualType } from '@/data/projects';
+
+function PacketFlowStrip({
+  labels,
+  accentA = '#38bdf8',
+  accentB = '#10b981',
+}: {
+  labels: [string, string, string];
+  accentA?: string;
+  accentB?: string;
+}) {
+  const uid = useId().replace(/:/g, '');
+  const pathId = `pv-flow-${uid}`;
+  const gradId = `pv-grad-${uid}`;
+
+  return (
+    <div className="relative pt-1">
+      <svg
+        viewBox="0 0 360 18"
+        preserveAspectRatio="none"
+        className="w-full h-[18px] overflow-visible"
+      >
+        <defs>
+          <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={accentA} stopOpacity="0.85" />
+            <stop offset="100%" stopColor={accentB} stopOpacity="0.95" />
+          </linearGradient>
+        </defs>
+        <path
+          id={pathId}
+          d="M 8 9 C 80 1, 130 17, 180 9 C 230 1, 280 17, 352 9"
+          fill="none"
+          stroke="rgba(148,163,184,0.22)"
+          strokeWidth="1"
+        />
+        <path
+          d="M 8 9 C 80 1, 130 17, 180 9 C 230 1, 280 17, 352 9"
+          fill="none"
+          stroke={`url(#${gradId})`}
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          className="arch-packet-line"
+        />
+        <circle r="2.6" fill={accentA}>
+          <animateMotion dur="2.6s" repeatCount="indefinite" path="M 8 9 C 80 1, 130 17, 180 9 C 230 1, 280 17, 352 9" />
+        </circle>
+        <circle r="2.4" fill={accentB}>
+          <animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M 8 9 C 80 1, 130 17, 180 9 C 230 1, 280 17, 352 9" />
+        </circle>
+        <circle cx="8" cy="9" r="2.5" fill={accentA} />
+        <circle cx="180" cy="9" r="2.5" fill={accentA} opacity="0.8" />
+        <circle cx="352" cy="9" r="2.5" fill={accentB} />
+      </svg>
+      <div className="flex items-center justify-between text-[8.5px] font-mono uppercase tracking-[0.12em] text-slate-400/90 mt-0.5">
+        <span>{labels[0]}</span>
+        <span className="text-sky-300/90">{labels[1]}</span>
+        <span className="text-emerald-300/90">{labels[2]}</span>
+      </div>
+    </div>
+  );
+}
 
 export function ProjectVisual({ type }: { type: ProjectVisualType }) {
   if (type === 'primordial') {
@@ -22,14 +83,7 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
             <span className="text-[9px] font-mono uppercase tracking-wider text-rose-300">
               Before · Violation
             </span>
-            <code className="inline-block w-fit max-w-full rounded-md border border-rose-400/35 bg-[#050911]/85 px-2 py-1 text-[10px] font-mono leading-snug shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] break-all">
-              <span className="text-slate-500">&lt;</span>
-              <span className="text-rose-300">img</span>{' '}
-              <span className="text-sky-300">src</span>
-              <span className="text-slate-500">=</span>
-              <span className="text-amber-200">&quot;hero.png&quot;</span>
-              <span className="text-slate-500">&gt;</span>
-            </code>
+            <code className="inline-block w-fit max-w-full rounded-md border border-rose-400/35 bg-[#050911]/90 px-2 py-1 text-[10px] font-mono tracking-tight leading-snug shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] whitespace-nowrap"><span className="text-slate-500">&lt;</span><span className="text-rose-300">img</span> <span className="text-sky-300">src</span><span className="text-slate-500">=</span><span className="text-amber-200">&quot;hero.png&quot;</span><span className="text-slate-500">&gt;</span></code>
             <span className="text-[9px] font-mono text-rose-300/80">WCAG 1.1.1 · Serious</span>
           </div>
 
@@ -37,23 +91,15 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
             <span className="text-[9px] font-mono uppercase tracking-wider text-emerald-300">
               After · AI Patch
             </span>
-            <code className="inline-block w-fit max-w-full rounded-md border border-emerald-400/35 bg-[#050911]/85 px-2 py-1 text-[10px] font-mono leading-snug shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] break-all">
-              <span className="text-slate-500">&lt;</span>
-              <span className="text-emerald-300">img</span>{' '}
-              <span className="text-sky-300">alt</span>
-              <span className="text-slate-500">=</span>
-              <span className="text-emerald-200">&quot;Dashboard&quot;</span>
-              <span className="text-slate-500">&gt;</span>
-            </code>
+            <code className="inline-block w-fit max-w-full rounded-md border border-emerald-400/35 bg-[#050911]/90 px-2 py-1 text-[10px] font-mono tracking-tight leading-snug shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] whitespace-nowrap"><span className="text-slate-500">&lt;</span><span className="text-emerald-300">img</span> <span className="text-sky-300">alt</span><span className="text-slate-500">=</span><span className="text-emerald-200">&quot;Dashboard&quot;</span><span className="text-slate-500">&gt;</span></code>
             <span className="text-[9px] font-mono text-emerald-300/80">
               Axe-core · 0 regressions
             </span>
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-[9px] font-mono text-slate-400 border-t border-white/[0.08] pt-2">
-          <span>Playwright + Axe-core</span>
-          <span className="text-sky-300">Zod Validated</span>
+        <div className="border-t border-white/[0.08] pt-1.5">
+          <PacketFlowStrip labels={['Client UI', 'Playwright + Zod', 'DOM Verify']} accentA="#38bdf8" accentB="#10b981" />
         </div>
       </div>
     );
@@ -88,9 +134,8 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
           ))}
         </div>
 
-        <div className="flex items-center justify-between text-[9px] font-mono text-slate-400 border-t border-white/[0.08] pt-2">
-          <span>Next.js + Vitest</span>
-          <span className="text-indigo-300">Live on Vercel</span>
+        <div className="border-t border-white/[0.08] pt-1.5">
+          <PacketFlowStrip labels={['CSV Input', 'Validator', 'Supabase RLS']} accentA="#818cf8" accentB="#10b981" />
         </div>
       </div>
     );
@@ -127,9 +172,8 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
           ))}
         </div>
 
-        <div className="flex items-center justify-between text-[9px] font-mono text-slate-400 border-t border-white/[0.08] pt-2">
-          <span>PostgreSQL 15+ · PLpgSQL</span>
-          <span className="text-amber-300">29/30 targets met</span>
+        <div className="border-t border-white/[0.08] pt-1.5">
+          <PacketFlowStrip labels={['SQL Query', 'B-Tree Index', '748ms Plan']} accentA="#fbbf24" accentB="#38bdf8" />
         </div>
       </div>
     );
@@ -180,9 +224,8 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
           ))}
         </div>
 
-        <div className="flex items-center justify-between text-[9px] font-mono text-slate-400 border-t border-white/[0.08] pt-2">
-          <span>filter() · sort() · dark mode</span>
-          <span className="text-indigo-300">localStorage favs</span>
+        <div className="border-t border-white/[0.08] pt-1.5">
+          <PacketFlowStrip labels={['Debounce', 'OMDb REST', 'localStorage']} accentA="#818cf8" accentB="#38bdf8" />
         </div>
       </div>
     );
@@ -211,9 +254,8 @@ export function ProjectVisual({ type }: { type: ProjectVisualType }) {
           ))}
         </div>
 
-        <div className="flex items-center justify-between text-[9px] font-mono text-slate-400 border-t border-white/[0.08] pt-2">
-          <span>Home · Explore · Profile · Login</span>
-          <span className="text-emerald-300">Live on Vercel</span>
+        <div className="border-t border-white/[0.08] pt-1.5">
+          <PacketFlowStrip labels={['Home Hub', '13 Verticals', 'Vercel Edge']} accentA="#34d399" accentB="#38bdf8" />
         </div>
       </div>
     );

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Monitor, Server, Database, Globe, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -94,9 +94,15 @@ export function SystemArchitectureDiagram({
   nodes,
   projectTitle,
 }: SystemArchitectureDiagramProps) {
+  const uid = useId().replace(/:/g, '');
+  const gradId = `packet-grad-${uid}`;
+  const glowId = `packet-glow-${uid}`;
+  const curvePath = 'M 80 26 C 185 2, 265 48, 370 26 C 475 2, 595 48, 720 26';
+  const returnPath = 'M 720 26 C 595 50, 475 6, 370 26 C 265 46, 185 4, 80 26';
   const list = nodes && nodes.length > 0 ? nodes : defaultNodes;
   const [activeId, setActiveId] = useState<string>(list[0]?.id ?? 'client');
   const activeNode = list.find((n) => n.id === activeId) ?? list[0];
+  void projectTitle;
 
   return (
     <div className="rounded-2xl border border-slate-900/10 dark:border-white/[0.1] bg-slate-50/75 dark:bg-white/[0.025] p-4 sm:p-5 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)]">
@@ -112,50 +118,51 @@ export function SystemArchitectureDiagram({
 
       {/* Node Row with Animated SVG Data-Packet Connectors */}
       <div className="relative">
-        {/* Desktop SVG packet connectors behind nodes */}
+        {/* Desktop curved glowing SVG data-packet connectors behind nodes */}
         <svg
           aria-hidden="true"
-          viewBox="0 0 800 40"
+          viewBox="0 0 800 52"
           preserveAspectRatio="none"
-          className="hidden sm:block pointer-events-none absolute top-1/2 left-0 right-0 -translate-y-1/2 w-full h-10 z-0"
+          className="hidden sm:block pointer-events-none absolute top-1/2 left-0 right-0 -translate-y-1/2 w-full h-14 z-0 overflow-visible"
         >
+          <defs>
+            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#38bdf8" />
+              <stop offset="50%" stopColor="#818cf8" />
+              <stop offset="100%" stopColor="#10b981" />
+            </linearGradient>
+            <filter id={glowId} x="-20%" y="-80%" width="140%" height="260%">
+              <feGaussianBlur stdDeviation="2.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
           <path
-            id={`arch-path-${projectTitle.replace(/\s+/g, '-').toLowerCase()}`}
-            d="M 80 20 L 720 20"
+            d={curvePath}
             fill="none"
             stroke="rgba(148,163,184,0.22)"
             strokeWidth="1.5"
           />
           <path
-            d="M 80 20 L 720 20"
+            d={curvePath}
             fill="none"
-            stroke="url(#packet-grad)"
-            strokeWidth="2"
+            stroke={`url(#${gradId})`}
+            strokeWidth="2.2"
             strokeLinecap="round"
+            filter={`url(#${glowId})`}
             className="arch-packet-line"
           />
-          <circle r="3.5" fill="#38bdf8">
-            <animateMotion
-              dur="2.8s"
-              repeatCount="indefinite"
-              path="M 80 20 L 720 20"
-            />
+          <circle r="3.8" fill="#38bdf8" filter={`url(#${glowId})`}>
+            <animateMotion dur="2.6s" repeatCount="indefinite" path={curvePath} />
           </circle>
-          <circle r="2.8" fill="#34d399">
-            <animateMotion
-              dur="2.8s"
-              begin="1.4s"
-              repeatCount="indefinite"
-              path="M 80 20 L 720 20"
-            />
+          <circle r="3.4" fill="#10b981" filter={`url(#${glowId})`}>
+            <animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path={curvePath} />
           </circle>
-          <defs>
-            <linearGradient id="packet-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#38bdf8" />
-              <stop offset="50%" stopColor="#818cf8" />
-              <stop offset="100%" stopColor="#34d399" />
-            </linearGradient>
-          </defs>
+          <circle r="2.2" fill="#818cf8" opacity="0.8">
+            <animateMotion dur="3.4s" begin="0.7s" repeatCount="indefinite" path={returnPath} />
+          </circle>
         </svg>
 
         <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">

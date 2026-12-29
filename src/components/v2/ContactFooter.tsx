@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import {
@@ -26,9 +27,15 @@ import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Button } from '@/components/ui/Button';
 import { XLogoIcon } from '@/components/ui/SocialIcons';
+import { useTheme } from '@/components/ui/ThemeCustomizer';
 import { MagneticButton } from '@/components/v2/MagneticButton';
+import { ScrambleText } from '@/components/v2/ScrambleText';
 import { TelemetryPill } from '@/components/v2/TelemetryPill';
 import { portfolio } from '@/data/portfolio';
+
+const LocationGlobe = dynamic(() => import('@/components/v2/LocationGlobe'), {
+  ssr: false,
+});
 
 interface FormState {
   name: string;
@@ -52,6 +59,7 @@ function validate(data: FormState): FieldErrors {
 }
 
 export function ContactFooter() {
+  const { resolvedMode } = useTheme();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [formData, setFormData] = useState<FormState>({
@@ -152,23 +160,32 @@ export function ContactFooter() {
           </button>
         </div>
 
-        {/* Oversized Editorial Headline + Magnetic Circular Button */}
+        {/* Oversized Editorial Headline + Draggable 3D Globe + Magnetic CTA */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 pb-20 border-b border-slate-900/10 dark:border-white/10">
-          <h2 className="text-[3.5rem] sm:text-[6rem] lg:text-[7.5rem] xl:text-[9rem] font-semibold tracking-[-0.045em] leading-[0.94] text-slate-950 dark:text-white">
-            Let&apos;s <span className="font-serif italic font-normal">Talk.</span>
-          </h2>
+          <div className="space-y-4">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 dark:text-white/40">
+              <ScrambleText text="04 // Connect & Telemetry" />
+            </p>
+            <h2 className="text-[3.5rem] sm:text-[6rem] lg:text-[7rem] xl:text-[8.5rem] font-semibold tracking-[-0.045em] leading-[0.94] text-slate-950 dark:text-white">
+              Let&apos;s <span className="font-serif italic font-normal">Talk.</span>
+            </h2>
+          </div>
 
-          <MagneticButton strength={0.32} className="shrink-0">
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              className="group flex h-36 w-36 sm:h-44 sm:w-44 flex-col items-center justify-center rounded-full bg-slate-950 dark:bg-white text-white dark:text-[#050505] font-mono text-[11px] font-bold uppercase tracking-[0.16em] shadow-2xl transition-transform duration-300 hover:scale-105"
-            >
-              <span>Get in</span>
-              <span>Touch</span>
-              <Send className="mt-2 h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </button>
-          </MagneticButton>
+          <div className="flex flex-col sm:flex-row items-center gap-8 shrink-0">
+            <LocationGlobe isDark={resolvedMode === 'dark'} />
+
+            <MagneticButton strength={0.32} className="shrink-0">
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                className="group flex h-36 w-36 sm:h-44 sm:w-44 flex-col items-center justify-center rounded-full bg-slate-950 dark:bg-white text-white dark:text-[#050505] font-mono text-[11px] font-bold uppercase tracking-[0.16em] shadow-2xl transition-transform duration-300 hover:scale-105"
+              >
+                <span>Get in</span>
+                <span>Touch</span>
+                <Send className="mt-2 h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </button>
+            </MagneticButton>
+          </div>
         </div>
 
         {/* Bottom Metadata Row */}

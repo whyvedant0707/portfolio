@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { Github, ArrowUpRight, Layers, Rocket, Code2, GitCommitHorizontal, Gauge } from 'lucide-react';
 import { TerminalEmulator } from '@/components/ui/TerminalEmulator';
+import { HudTiltCard } from '@/components/v2/HudTiltCard';
+import { ScrambleText } from '@/components/v2/ScrambleText';
 import { portfolio } from '@/data/portfolio';
 import type { ContributionData } from '@/lib/github';
 
@@ -48,7 +50,7 @@ export function GithubHeatmap({ data }: { data?: ContributionData }) {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 dark:text-white/40 mb-3">
-              Activity // Telemetry
+              <ScrambleText text="Activity // Telemetry" />
             </p>
             <h2
               id="activity-heading"
@@ -72,7 +74,13 @@ export function GithubHeatmap({ data }: { data?: ContributionData }) {
 
         <div className="grid lg:grid-cols-12 gap-6 items-stretch">
           {/* High-Signal Engineering Output Card */}
-          <div className="liquid-glass min-w-0 w-full max-w-full overflow-hidden lg:col-span-7 rounded-[2rem] p-5 sm:p-7 flex flex-col justify-between gap-6">
+          <HudTiltCard
+            tiltMax={2.5}
+            hudTag="TELEMETRY // LIVE"
+            hudCoords="28.99N · 77.01E"
+            className="min-w-0 w-full max-w-full lg:col-span-7 rounded-[2rem]"
+          >
+          <div className="min-w-0 w-full max-w-full overflow-hidden rounded-[2rem] p-5 sm:p-7 h-full flex flex-col justify-between gap-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
@@ -158,6 +166,7 @@ export function GithubHeatmap({ data }: { data?: ContributionData }) {
               </p>
             </div>
           </div>
+          </HudTiltCard>
 
           {/* Interactive Shell Terminal */}
           <div className="min-w-0 w-full max-w-full lg:col-span-5">

@@ -1,15 +1,24 @@
 'use client';
 
 import { useState, useEffect, MouseEvent } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence, useMotionValue, useSpring, useMotionTemplate } from 'framer-motion';
 import { toast } from 'sonner';
 import { Lightbulb, LightbulbOff, ArrowDownRight, FileDown, Copy, Check } from 'lucide-react';
+import { useTheme } from '@/components/ui/ThemeCustomizer';
+import { MagneticButton } from '@/components/v2/MagneticButton';
+import { ScrambleText } from '@/components/v2/ScrambleText';
 import { portfolio } from '@/data/portfolio';
 import { cn } from '@/lib/utils';
 
+const HeroNeuralCore = dynamic(() => import('@/components/v2/HeroNeuralCore'), {
+  ssr: false,
+});
+
 export function StudioHero() {
+  const { resolvedMode } = useTheme();
   const [lampOn, setLampOn] = useState(true);
   const [roleIndex, setRoleIndex] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -63,6 +72,9 @@ export function StudioHero() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-40 dark:opacity-55 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_40%,black_25%,transparent_100%)]"
       />
+
+      {/* Interactive 3D WebGL Neural / Particle Core (CSS fallback < 768px) */}
+      <HeroNeuralCore isDark={resolvedMode === 'dark'} lampOn={lampOn} />
 
       {/* Interactive cursor spotlight */}
       <motion.div
@@ -144,7 +156,7 @@ export function StudioHero() {
                 —
               </span>
 
-              <span className="relative block h-[1.22em] overflow-hidden">
+              <span className="relative block min-h-[1.22em] pb-1 overflow-hidden">
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={`${activeRole.prefix}-${activeRole.accent}`}
@@ -179,27 +191,31 @@ export function StudioHero() {
               transition={{ duration: 0.4, delay: 0.22 }}
               className="mt-9 flex flex-wrap items-center justify-center lg:justify-start gap-3"
             >
-              <a
-                href={portfolio.profile.resumePath}
-                download={portfolio.profile.resumeFileName}
-                onClick={() =>
-                  toast.success('Downloading resume', {
-                    description: portfolio.profile.resumeFileName,
-                  })
-                }
-                className="inline-flex items-center gap-2 rounded-full bg-slate-950 dark:bg-white px-6 py-3 text-sm font-medium text-white dark:text-[#050505] hover:opacity-90 transition-opacity"
-              >
-                <FileDown className="h-4 w-4" />
-                Download Resume
-              </a>
+              <MagneticButton strength={0.22}>
+                <a
+                  href={portfolio.profile.resumePath}
+                  download={portfolio.profile.resumeFileName}
+                  onClick={() =>
+                    toast.success('Downloading resume', {
+                      description: portfolio.profile.resumeFileName,
+                    })
+                  }
+                  className="inline-flex items-center gap-2 rounded-full bg-slate-950 dark:bg-white px-6 py-3 text-sm font-medium text-white dark:text-[#050505] hover:opacity-90 transition-opacity"
+                >
+                  <FileDown className="h-4 w-4" />
+                  Download Resume
+                </a>
+              </MagneticButton>
 
-              <Link
-                href="/#work"
-                className="inline-flex items-center gap-2 rounded-full border border-slate-900/15 dark:border-white/15 bg-white/70 dark:bg-white/[0.04] px-6 py-3 text-sm font-medium text-slate-900 dark:text-white hover:bg-slate-900/5 dark:hover:bg-white/10 transition-colors"
-              >
-                <span>View Work</span>
-                <ArrowDownRight className="h-4 w-4" />
-              </Link>
+              <MagneticButton strength={0.22}>
+                <Link
+                  href="/#work"
+                  className="inline-flex items-center gap-2 rounded-full border border-slate-900/15 dark:border-white/15 bg-white/70 dark:bg-white/[0.04] px-6 py-3 text-sm font-medium text-slate-900 dark:text-white hover:bg-slate-900/5 dark:hover:bg-white/10 transition-colors"
+                >
+                  <span>View Work</span>
+                  <ArrowDownRight className="h-4 w-4" />
+                </Link>
+              </MagneticButton>
 
               <button
                 type="button"
@@ -284,7 +300,7 @@ export function StudioHero() {
           ].map((item) => (
             <div key={item.k} className="space-y-1">
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400 dark:text-white/35">
-                {item.k} {'//'} {item.label}
+                <ScrambleText text={`${item.k} // ${item.label}`} />
               </p>
               <p className="text-sm sm:text-base font-medium text-slate-900 dark:text-white/90">
                 {item.val}

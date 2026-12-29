@@ -5,6 +5,7 @@ import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { portfolio } from '@/data/portfolio';
 import { GlassSurface } from '@/components/v2/GlassSurface';
+import { ScrambleText } from '@/components/v2/ScrambleText';
 import { cn } from '@/lib/utils';
 
 const orbitNodes = [
@@ -46,7 +47,7 @@ export function CapabilitiesSection() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-16">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 dark:text-white/40 mb-3">
-              About // Capabilities
+              <ScrambleText text="01 // About · Capabilities" />
             </p>
             <h2
               id="capabilities-heading"

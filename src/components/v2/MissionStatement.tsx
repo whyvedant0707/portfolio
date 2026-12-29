@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { portfolio } from '@/data/portfolio';
+import { ScrambleText } from '@/components/v2/ScrambleText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,7 +48,7 @@ export function MissionStatement() {
     >
       <div className="container-custom max-w-5xl">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 dark:text-white/40 mb-8">
-          Mission // Philosophy
+          <ScrambleText text="00 // Mission · Philosophy" />
         </p>
         <p className="text-3xl sm:text-4xl lg:text-5xl xl:text-[3.35rem] font-medium tracking-[-0.03em] leading-[1.18] text-slate-950 dark:text-white">
           {words.map((word, idx) => {

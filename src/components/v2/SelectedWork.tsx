@@ -26,7 +26,8 @@ import {
 } from '@/components/ui/dialog';
 import { ProjectVisual } from '@/components/ui/ProjectVisual';
 import { Badge } from '@/components/ui/Badge';
-import { GlassSurface } from '@/components/v2/GlassSurface';
+import { HudTiltCard } from '@/components/v2/HudTiltCard';
+import { ScrambleText } from '@/components/v2/ScrambleText';
 import { SystemArchitectureDiagram } from '@/components/v2/SystemArchitectureDiagram';
 import type { ProjectItem } from '@/data/projects';
 import type { LiveRepoStat } from '@/lib/github';
@@ -118,7 +119,7 @@ export function SelectedWork({ projects, roadmapProjects, repoStats }: SelectedW
       <div className="container-custom mb-10 lg:mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 dark:text-white/40 mb-3">
-            Selected Work // 01 — 0{projects.length}
+            <ScrambleText text={`02 // Selected Work · 01 — 0${projects.length}`} />
           </p>
           <h2
             id="work-heading"
@@ -145,9 +146,11 @@ export function SelectedWork({ projects, roadmapProjects, repoStats }: SelectedW
           const stars = stat?.stars ?? project.stars ?? 0;
 
           return (
-            <GlassSurface
+            <HudTiltCard
               key={project.id}
-              className="group relative w-full lg:w-[600px] xl:w-[650px] shrink-0 rounded-[2rem] cursor-pointer lg:cursor-none transition-colors hover:border-slate-900/25 dark:hover:border-white/25"
+              hudTag={`SYS // ${project.indexLabel}`}
+              hudCoords={project.primaryLanguage.toUpperCase()}
+              className="group relative w-full lg:w-[600px] xl:w-[650px] shrink-0 rounded-[2rem] cursor-pointer lg:cursor-none"
             >
             <article
               onClick={() => setSelected(project)}
@@ -246,7 +249,7 @@ export function SelectedWork({ projects, roadmapProjects, repoStats }: SelectedW
                 </div>
               </div>
             </article>
-            </GlassSurface>
+            </HudTiltCard>
           );
         })}
 
