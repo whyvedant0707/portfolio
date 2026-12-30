@@ -229,31 +229,31 @@
    ============================================================ */
 @layer components {
   .liquid-glass {
-    @apply bg-white/75 dark:bg-white/[0.035] backdrop-blur-2xl backdrop-saturate-150 border border-slate-900/10 dark:border-white/[0.1];
+    @apply bg-white/75 dark:bg-white/[0.03] backdrop-blur-2xl backdrop-saturate-150 border border-slate-900/10 dark:border-white/[0.08];
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.45),
-      0 12px 40px -16px rgba(15, 23, 42, 0.14);
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.55),
+      0 14px 44px -18px rgba(15, 23, 42, 0.14);
   }
 
   .dark .liquid-glass {
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.15),
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.18),
       inset 0 -1px 0 0 rgba(255, 255, 255, 0.03),
-      0 24px 60px -24px rgba(0, 0, 0, 0.75);
+      0 28px 70px -28px rgba(0, 0, 0, 0.82);
   }
 
   .liquid-glass-strong {
-    @apply bg-white/85 dark:bg-[#0A0C12]/75 backdrop-blur-2xl backdrop-saturate-150 border border-slate-900/[0.12] dark:border-white/[0.12];
+    @apply bg-white/85 dark:bg-[#080A10]/65 backdrop-blur-2xl backdrop-saturate-150 border border-slate-900/[0.12] dark:border-white/[0.11];
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.55),
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.65),
       0 24px 70px -20px rgba(15, 23, 42, 0.22);
   }
 
   .dark .liquid-glass-strong {
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+      inset 0 1px 1px 0 rgba(255, 255, 255, 0.2),
       inset 0 -1px 0 0 rgba(255, 255, 255, 0.04),
-      0 32px 80px -20px rgba(0, 0, 0, 0.85);
+      0 34px 90px -22px rgba(0, 0, 0, 0.88);
   }
 
   .liquid-glass-sheen {
@@ -390,17 +390,18 @@
   content: '';
   position: absolute;
   inset: 0;
-  padding: 1.25px;
+  padding: 1px;
   border-radius: inherit;
   pointer-events: none;
   z-index: 3;
   background: conic-gradient(
     from var(--beam-angle),
     transparent 0deg,
-    transparent 230deg,
-    rgba(16, 185, 129, 0.55) 285deg,
-    rgba(56, 189, 248, 0.92) 330deg,
-    rgba(255, 255, 255, 0.85) 352deg,
+    transparent 240deg,
+    rgba(16, 185, 129, 0.48) 288deg,
+    rgba(56, 189, 248, 0.78) 326deg,
+    rgba(167, 139, 250, 0.65) 346deg,
+    rgba(255, 255, 255, 0.65) 356deg,
     transparent 360deg
   );
   -webkit-mask:
@@ -408,14 +409,14 @@
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  opacity: 0.28;
-  transition: opacity 280ms ease;
-  animation: beamRotate 6.5s linear infinite;
+  opacity: 0.14;
+  transition: opacity 320ms ease;
+  animation: beamRotate 8.5s linear infinite;
 }
 
 .laser-beam-card:hover::after {
-  opacity: 0.95;
-  animation-duration: 3.4s;
+  opacity: 0.82;
+  animation-duration: 4.5s;
 }
 
 .hud-corner {

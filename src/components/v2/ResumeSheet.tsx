@@ -67,8 +67,8 @@ export function ResumeSheet() {
           {/* Header */}
           <header className="pb-8 border-b border-slate-900/10 dark:border-white/10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-400 dark:text-white/40 mb-2">
-                Specification Sheet // Curriculum Vitae
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-2">
+                Curriculum Vitae
               </p>
               <h1 className="text-4xl sm:text-5xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
                 {portfolio.profile.firstName}{' '}
@@ -115,8 +115,8 @@ export function ResumeSheet() {
 
           {/* Education */}
           <section className="py-8 border-b border-slate-900/10 dark:border-white/10">
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 dark:text-white/40 mb-4">
-              01 // Education
+            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-4">
+              Education
             </h2>
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
               <div>
@@ -135,8 +135,8 @@ export function ResumeSheet() {
 
           {/* Technical Capabilities */}
           <section className="py-8 border-b border-slate-900/10 dark:border-white/10">
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 dark:text-white/40 mb-5">
-              02 // Technical Capabilities
+            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-5">
+              Technical Capabilities
             </h2>
             <div className="grid sm:grid-cols-2 gap-5">
               {portfolio.skillGroups.map((group) => (
@@ -154,8 +154,8 @@ export function ResumeSheet() {
 
           {/* Selected Engineering Projects */}
           <section className="py-8 border-b border-slate-900/10 dark:border-white/10">
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 dark:text-white/40 mb-6">
-              03 // Verified Engineering Projects
+            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-6">
+              Selected Projects
             </h2>
             <div className="space-y-7">
               {portfolio.featuredProjects.map((project) => (
@@ -210,8 +210,8 @@ export function ResumeSheet() {
 
           {/* Problem Solving & Summary */}
           <section className="pt-8">
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 dark:text-white/40 mb-3">
-              04 // Coursework &amp; Algorithmic Focus
+            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-3">
+              Coursework &amp; Foundations
             </h2>
             <p className="text-sm text-slate-600 dark:text-white/70 leading-relaxed">
               200+ DSA problems solved focusing on Graphs, Dynamic Programming, Trees, Binary Search,

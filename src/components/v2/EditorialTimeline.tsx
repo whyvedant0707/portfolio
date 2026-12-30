@@ -5,7 +5,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { portfolio } from '@/data/portfolio';
-import { ScrambleText } from '@/components/v2/ScrambleText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -45,8 +44,8 @@ export function EditorialTimeline() {
     >
       <div className="container-custom">
         <div className="max-w-3xl mx-auto text-center mb-20">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 dark:text-white/40 mb-3">
-            <ScrambleText text="01.5 // Experience · Trajectory" />
+          <p className="text-xs font-medium tracking-[0.14em] uppercase text-slate-500 dark:text-white/40 mb-3">
+            Experience
           </p>
           <h2
             id="journey-heading"

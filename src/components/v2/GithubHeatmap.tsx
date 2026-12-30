@@ -1,12 +1,24 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { Github, ArrowUpRight, Layers, Rocket, Code2, GitCommitHorizontal, Gauge } from 'lucide-react';
+import { Github, ArrowUpRight, Rocket, Code2, GitCommitHorizontal, Gauge } from 'lucide-react';
 import { TerminalEmulator } from '@/components/ui/TerminalEmulator';
+import { useTheme } from '@/components/ui/ThemeCustomizer';
 import { HudTiltCard } from '@/components/v2/HudTiltCard';
-import { ScrambleText } from '@/components/v2/ScrambleText';
+import { WebGLErrorBoundary } from '@/components/v2/WebGLErrorBoundary';
 import { portfolio } from '@/data/portfolio';
 import type { ContributionData } from '@/lib/github';
+
+const LocationGlobe = dynamic(() => import('@/components/v2/LocationGlobe'), {
+  ssr: false,
+  loading: () => (
+    <div
+      aria-hidden="true"
+      className="liquid-glass h-full min-h-[340px] w-full rounded-[2rem] bg-[radial-gradient(circle_at_50%_50%,rgba(16,185,129,0.14),transparent_65%)]"
+    />
+  ),
+});
 
 const engineeringMetrics = [
   {
@@ -40,23 +52,26 @@ const engineeringMetrics = [
 ] as const;
 
 export function GithubHeatmap({ data }: { data?: ContributionData }) {
+  const { resolvedMode } = useTheme();
+  void data;
+
   return (
     <section
       id="activity"
-      className="relative py-24 sm:py-32 bg-transparent border-t border-slate-900/10 dark:border-white/10"
+      className="relative py-24 sm:py-32 bg-transparent border-t border-slate-900/[0.08] dark:border-white/[0.08]"
       aria-labelledby="activity-heading"
     >
       <div className="container-custom">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 dark:text-white/40 mb-3">
-              <ScrambleText text="Activity // Telemetry" />
+            <p className="text-xs font-medium tracking-[0.14em] uppercase text-slate-500 dark:text-white/40 mb-3">
+              Engineering Output
             </p>
             <h2
               id="activity-heading"
-              className="text-4xl sm:text-5xl font-semibold tracking-[-0.035em] text-slate-950 dark:text-white"
+              className="text-4xl sm:text-5xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white"
             >
-              Code <span className="font-serif italic font-normal">&amp; shell.</span>
+              Code <span className="font-serif italic font-normal">&amp; presence.</span>
             </h2>
           </div>
 
@@ -64,113 +79,95 @@ export function GithubHeatmap({ data }: { data?: ContributionData }) {
             href={portfolio.profile.githubReposUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-600 dark:text-white/60 hover:text-slate-950 dark:hover:text-white transition-colors"
+            className="liquid-glass inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 font-mono text-xs text-slate-700 dark:text-white/75 hover:border-slate-900/25 dark:hover:border-white/25 transition-colors"
           >
-            <Github className="h-4 w-4" />
+            <Github className="h-3.5 w-3.5" />
             <span>@{portfolio.profile.githubHandle}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
         </div>
 
-        <div className="grid lg:grid-cols-12 gap-6 items-stretch">
-          {/* High-Signal Engineering Output Card */}
-          <HudTiltCard
-            tiltMax={2.5}
-            hudTag="TELEMETRY // LIVE"
-            hudCoords="28.99N · 77.01E"
-            className="min-w-0 w-full max-w-full lg:col-span-7 rounded-[2rem]"
-          >
-          <div className="min-w-0 w-full max-w-full overflow-hidden rounded-[2rem] p-5 sm:p-7 h-full flex flex-col justify-between gap-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                  <Layers className="h-4 w-4" />
-                </span>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-950 dark:text-white">
-                    Engineering Output
-                  </h3>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:text-white/40">
-                    {data?.source === 'live-api'
-                      ? 'Public, Team & Private Work · Synced'
-                      : 'Public, Team & Coursework Summary'}
-                  </p>
+        <div className="space-y-6">
+          {/* Full-Width Optical Glass KPI Ribbon */}
+          <HudTiltCard tiltMax={1.6} className="w-full rounded-[2rem]">
+            <div className="p-6 sm:p-8 space-y-6">
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {engineeringMetrics.map((metric) => {
+                  const Icon = metric.icon;
+                  return (
+                    <div
+                      key={metric.label}
+                      className="rounded-2xl border border-slate-900/[0.07] dark:border-white/[0.07] bg-slate-900/[0.02] dark:bg-white/[0.02] p-5 flex flex-col justify-between gap-4"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`flex h-9 w-9 items-center justify-center rounded-xl border ${metric.tone}`}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <span className="text-3xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white tabular-nums">
+                          {metric.value}
+                        </span>
+                      </div>
+
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white leading-snug">
+                          {metric.label}
+                        </p>
+                        <p className="mt-1 text-xs text-slate-600 dark:text-white/55 leading-relaxed">
+                          {metric.detail}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="pt-5 border-t border-slate-900/[0.08] dark:border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex flex-wrap gap-2">
+                  {portfolio.featuredProjects.map((project) => (
+                    <Link
+                      key={project.id}
+                      href={`/projects/${project.id}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/[0.08] dark:border-white/[0.08] bg-slate-900/[0.025] dark:bg-white/[0.03] px-3 py-1 font-mono text-[10px] text-slate-700 dark:text-white/75 hover:border-sky-500/40 hover:text-sky-700 dark:hover:text-sky-300 transition-colors"
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                      <span>{project.title}</span>
+                      <span className="text-slate-400 dark:text-white/35">
+                        · {project.primaryLanguage}
+                      </span>
+                    </Link>
+                  ))}
                 </div>
+                <p className="text-[11px] text-slate-500 dark:text-white/45 md:text-right max-w-sm">
+                  Aggregates personal, hackathon, and collaborator team repositories across GitHub.
+                </p>
               </div>
-
-              <a
-                href={portfolio.profile.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/10 dark:border-white/12 bg-slate-900/[0.04] dark:bg-white/[0.04] px-3 py-1 font-mono text-[10px] text-slate-700 dark:text-white/80 hover:border-emerald-500/40 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
-              >
-                <Github className="h-3 w-3" />
-                <span>@{portfolio.profile.githubHandle}</span>
-                <ArrowUpRight className="h-3 w-3" />
-              </a>
             </div>
-
-            {/* 2x2 Engineering Output KPI Grid */}
-            <div className="grid sm:grid-cols-2 gap-3.5">
-              {engineeringMetrics.map((metric) => {
-                const Icon = metric.icon;
-                return (
-                  <div
-                    key={metric.label}
-                    className="rounded-2xl border border-slate-900/10 dark:border-white/10 bg-slate-900/[0.025] dark:bg-white/[0.03] p-4 flex flex-col justify-between gap-3 transition-colors hover:border-slate-900/20 dark:hover:border-white/20"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`flex h-8 w-8 items-center justify-center rounded-lg border ${metric.tone}`}
-                      >
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <span className="font-mono text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950 dark:text-white tabular-nums">
-                        {metric.value}
-                      </span>
-                    </div>
-
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900 dark:text-white leading-snug">
-                        {metric.label}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-600 dark:text-white/55 leading-relaxed">
-                        {metric.detail}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Shipped Repositories Strip */}
-            <div className="pt-4 border-t border-slate-900/10 dark:border-white/10 space-y-3">
-              <div className="flex flex-wrap gap-2">
-                {portfolio.featuredProjects.map((project) => (
-                  <Link
-                    key={project.id}
-                    href={`/projects/${project.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/10 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] text-slate-700 dark:text-white/75 hover:border-sky-500/40 hover:text-sky-700 dark:hover:text-sky-300 transition-colors"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-                    <span>{project.title}</span>
-                    <span className="text-slate-400 dark:text-white/35">
-                      · {project.primaryLanguage}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-              <p className="font-mono text-[10px] text-slate-500 dark:text-white/45 leading-relaxed">
-                Aggregates shipped personal, hackathon, and collaborator team repositories whose
-                commits live outside a single public profile graph.
-              </p>
-            </div>
-          </div>
           </HudTiltCard>
 
-          {/* Interactive Shell Terminal */}
-          <div className="min-w-0 w-full max-w-full lg:col-span-5">
-            <TerminalEmulator />
+          {/* Interactive zsh Terminal + Draggable cobe 3D Globe Side-by-Side */}
+          <div className="grid lg:grid-cols-12 gap-6 items-stretch">
+            <div className="min-w-0 w-full max-w-full lg:col-span-7">
+              <TerminalEmulator />
+            </div>
+
+            <div className="min-w-0 w-full max-w-full lg:col-span-5">
+              <WebGLErrorBoundary
+                fallback={
+                  <div className="liquid-glass rounded-[2rem] p-8 h-full flex flex-col items-center justify-center text-center font-mono text-xs text-slate-600 dark:text-white/70">
+                    <p className="text-emerald-600 dark:text-emerald-300 font-semibold">
+                      Sonipat, India · Open to Remote
+                    </p>
+                    <p className="mt-1 text-[10px] text-slate-500 dark:text-white/50">
+                      28.99° N, 77.01° E
+                    </p>
+                  </div>
+                }
+              >
+                <LocationGlobe isDark={resolvedMode === 'dark'} />
+              </WebGLErrorBoundary>
+            </div>
           </div>
         </div>
       </div>

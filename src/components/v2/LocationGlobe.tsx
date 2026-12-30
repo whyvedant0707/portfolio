@@ -157,15 +157,15 @@ export default function LocationGlobe({ isDark = true }: LocationGlobeProps) {
         height: size,
         phi: phiRef.current,
         theta: thetaRef.current,
-        dark: isDark ? 1 : 0.25,
-        diffuse: 1.25,
-        mapSamples: 14000,
-        mapBrightness: isDark ? 6 : 4.2,
-        baseColor: isDark ? [0.11, 0.14, 0.18] : [0.82, 0.88, 0.94],
-        markerColor: [0.06, 0.78, 0.51],
-        glowColor: isDark ? [0.07, 0.22, 0.24] : [0.65, 0.86, 0.95],
-        markers: [{ location: [INDIA_LAT, INDIA_LON], size: 0.085 }],
-        scale: 1.04,
+        dark: isDark ? 1 : 0.2,
+        diffuse: 1.45,
+        mapSamples: 16000,
+        mapBrightness: isDark ? 7.8 : 4.6,
+        baseColor: isDark ? [0.12, 0.16, 0.22] : [0.84, 0.9, 0.96],
+        markerColor: [0.06, 0.85, 0.56],
+        glowColor: isDark ? [0.08, 0.28, 0.3] : [0.65, 0.86, 0.95],
+        markers: [{ location: [INDIA_LAT, INDIA_LON], size: 0.09 }],
+        scale: 1.05,
       });
     } catch {
       host.replaceChildren();
@@ -241,19 +241,16 @@ export default function LocationGlobe({ isDark = true }: LocationGlobeProps) {
     <div
       ref={wrapperRef}
       data-globe-dragging={dragging ? 'true' : 'false'}
-      className="liquid-glass laser-beam-card relative rounded-[1.75rem] p-5 flex flex-col items-center gap-3 w-full max-w-[292px] shrink-0"
+      className="liquid-glass laser-beam-card relative rounded-[2rem] p-5 sm:p-6 flex flex-col justify-between items-center gap-4 w-full h-full"
     >
-      <span aria-hidden="true" className="hud-corner hud-corner-tl" />
-      <span aria-hidden="true" className="hud-corner hud-corner-tr" />
-      <span aria-hidden="true" className="hud-corner hud-corner-bl" />
-      <span aria-hidden="true" className="hud-corner hud-corner-br" />
-
-      <div className="w-full flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.16em] text-slate-500 dark:text-white/50">
+      <div className="w-full flex items-center justify-between text-[11px] font-medium text-slate-600 dark:text-white/60">
         <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-semibold">
-          <MapPin className="h-3 w-3" />
-          INDIA
+          <MapPin className="h-3.5 w-3.5" />
+          Sonipat, India
         </span>
-        <span>OPEN TO REMOTE</span>
+        <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-mono text-emerald-700 dark:text-emerald-300">
+          Open to Remote
+        </span>
       </div>
 
       {canWebGL && !contextLost ? (

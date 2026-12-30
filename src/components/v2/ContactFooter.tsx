@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import {
@@ -27,22 +26,9 @@ import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
 import { Button } from '@/components/ui/Button';
 import { XLogoIcon } from '@/components/ui/SocialIcons';
-import { useTheme } from '@/components/ui/ThemeCustomizer';
 import { MagneticButton } from '@/components/v2/MagneticButton';
-import { ScrambleText } from '@/components/v2/ScrambleText';
 import { TelemetryPill } from '@/components/v2/TelemetryPill';
-import { WebGLErrorBoundary } from '@/components/v2/WebGLErrorBoundary';
 import { portfolio } from '@/data/portfolio';
-
-const LocationGlobe = dynamic(() => import('@/components/v2/LocationGlobe'), {
-  ssr: false,
-  loading: () => (
-    <div
-      aria-hidden="true"
-      className="liquid-glass h-[306px] w-[292px] rounded-[1.75rem] bg-[radial-gradient(circle_at_50%_50%,rgba(16,185,129,0.14),transparent_65%)]"
-    />
-  ),
-});
 
 interface FormState {
   name: string;
@@ -66,7 +52,6 @@ function validate(data: FormState): FieldErrors {
 }
 
 export function ContactFooter() {
-  const { resolvedMode } = useTheme();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [formData, setFormData] = useState<FormState>({
@@ -167,45 +152,28 @@ export function ContactFooter() {
           </button>
         </div>
 
-        {/* Oversized Editorial Headline + Draggable 3D Globe + Magnetic CTA */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 pb-20 border-b border-slate-900/10 dark:border-white/10">
+        {/* Clean Editorial Headline + Magnetic CTA */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 pb-20 border-b border-slate-900/[0.08] dark:border-white/[0.08]">
           <div className="space-y-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 dark:text-white/40">
-              <ScrambleText text="04 // Connect & Telemetry" />
+            <p className="text-xs font-medium tracking-[0.14em] uppercase text-slate-500 dark:text-white/40">
+              Contact
             </p>
-            <h2 className="text-[3.5rem] sm:text-[6rem] lg:text-[7rem] xl:text-[8.5rem] font-semibold tracking-[-0.045em] leading-[0.94] text-slate-950 dark:text-white">
+            <h2 className="text-[3.5rem] sm:text-[6rem] lg:text-[7.5rem] xl:text-[9rem] font-semibold tracking-[-0.045em] leading-[0.94] text-slate-950 dark:text-white">
               Let&apos;s <span className="font-serif italic font-normal">Talk.</span>
             </h2>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-8 shrink-0">
-            <WebGLErrorBoundary
-              fallback={
-                <div className="liquid-glass rounded-[1.75rem] p-6 w-full max-w-[292px] text-center font-mono text-xs text-slate-600 dark:text-white/70">
-                  <p className="text-emerald-600 dark:text-emerald-300 font-semibold">
-                    INDIA · OPEN TO REMOTE
-                  </p>
-                  <p className="mt-1 text-[10px] text-slate-500 dark:text-white/50">
-                    28.99° N, 77.01° E
-                  </p>
-                </div>
-              }
+          <MagneticButton strength={0.32} className="shrink-0">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="group flex h-36 w-36 sm:h-44 sm:w-44 flex-col items-center justify-center rounded-full bg-slate-950 dark:bg-white text-white dark:text-[#050505] font-mono text-[11px] font-bold uppercase tracking-[0.16em] shadow-2xl transition-transform duration-300 hover:scale-105"
             >
-              <LocationGlobe isDark={resolvedMode === 'dark'} />
-            </WebGLErrorBoundary>
-
-            <MagneticButton strength={0.32} className="shrink-0">
-              <button
-                type="button"
-                onClick={() => setOpen(true)}
-                className="group flex h-36 w-36 sm:h-44 sm:w-44 flex-col items-center justify-center rounded-full bg-slate-950 dark:bg-white text-white dark:text-[#050505] font-mono text-[11px] font-bold uppercase tracking-[0.16em] shadow-2xl transition-transform duration-300 hover:scale-105"
-              >
-                <span>Get in</span>
-                <span>Touch</span>
-                <Send className="mt-2 h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </button>
-            </MagneticButton>
-          </div>
+              <span>Get in</span>
+              <span>Touch</span>
+              <Send className="mt-2 h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </button>
+          </MagneticButton>
         </div>
 
         {/* Bottom Metadata Row */}

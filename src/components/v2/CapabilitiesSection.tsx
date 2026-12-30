@@ -5,7 +5,6 @@ import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { portfolio } from '@/data/portfolio';
 import { GlassSurface } from '@/components/v2/GlassSurface';
-import { ScrambleText } from '@/components/v2/ScrambleText';
 import { cn } from '@/lib/utils';
 
 const orbitNodes = [
@@ -46,8 +45,8 @@ export function CapabilitiesSection() {
       <div className="container-custom">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-16">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400 dark:text-white/40 mb-3">
-              <ScrambleText text="01 // About · Capabilities" />
+            <p className="text-xs font-medium tracking-[0.14em] uppercase text-slate-500 dark:text-white/40 mb-3">
+              Capabilities
             </p>
             <h2
               id="capabilities-heading"
@@ -116,11 +115,10 @@ export function CapabilitiesSection() {
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-2 min-w-0">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400 dark:text-white/40">
+                      <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500 dark:text-white/40">
                         <span className={cn(active && 'text-primary-600 dark:text-sky-300')}>
-                          {cap.index}
-                        </span>{' '}
-                        {' // '}{cap.label}
+                          {cap.label}
+                        </span>
                       </p>
                       <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-950 dark:text-white flex items-baseline gap-2">
                         <span>{cap.title}</span>
