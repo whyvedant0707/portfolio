@@ -27,10 +27,9 @@ export default function AboutPage() {
               Engineering with <span className="font-serif italic font-normal">intent.</span>
             </h1>
             <p className="mt-5 text-base sm:text-lg text-slate-600 dark:text-white/60 leading-relaxed">
-              {portfolio.profile.name} is a {portfolio.profile.degreeDuration.toLowerCase()} student
-              pursuing a {portfolio.profile.degree} at {portfolio.profile.university} in Sonipat,
-              India—focused on full-stack web software, database performance, and verifiable AI
-              developer tools.
+              {portfolio.profile.name} is a 2nd-year B.Tech Computer Science &amp; AI student
+              (4-year program) at {portfolio.profile.university} in Sonipat, India—focused on
+              full-stack web software, database performance, and verifiable AI developer tools.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link

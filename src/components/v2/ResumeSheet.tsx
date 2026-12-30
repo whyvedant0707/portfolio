@@ -77,7 +77,11 @@ export function ResumeSheet() {
                 </span>
               </h1>
               <p className="mt-2 text-sm text-slate-600 dark:text-white/65">
-                {portfolio.profile.title} · {portfolio.profile.university}
+                {portfolio.profile.title.replace(
+                  'Software & Web Developer',
+                  'Full-Stack Software Engineer'
+                )}{' '}
+                · {portfolio.profile.university}
               </p>
             </div>
 
