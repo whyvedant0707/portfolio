@@ -199,11 +199,23 @@ export function SelectedWork({ projects, roadmapProjects, repoStats }: SelectedW
                   </div>
 
                   <div className="flex items-center gap-3 font-mono text-[11px] text-slate-500 dark:text-white/50">
-                    <span className="inline-flex items-center gap-1">
-                      <Star className="h-3 w-3" />
-                      {stars}
+                    {stars > 0 && (
+                      <span className="inline-flex items-center gap-1">
+                        <Star className="h-3 w-3" />
+                        {stars}
+                      </span>
+                    )}
+                    <span>
+                      {stars > 0
+                        ? project.timeline
+                        : `${project.timeline} · ${
+                            project.status === 'shipped'
+                              ? 'Shipped'
+                              : project.status === 'building'
+                                ? 'In Progress'
+                                : 'Planned'
+                          }`}
                     </span>
-                    <span>{project.timeline}</span>
                   </div>
                 </div>
 
