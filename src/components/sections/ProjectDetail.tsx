@@ -60,11 +60,11 @@ export function ProjectDetail({ project, prevProject, nextProject }: ProjectDeta
 
       <div className="container-custom relative z-10 max-w-5xl">
         <Link
-          href="/#work"
+          href="/work"
           className="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors mb-8"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Selected Work
+          Back to Work
         </Link>
 
         <motion.div
@@ -262,7 +262,7 @@ export function ProjectDetail({ project, prevProject, nextProject }: ProjectDeta
         >
           {prevProject ? (
             <Link
-              href={`/projects/${prevProject.id}`}
+              href={`/work/${prevProject.slug}`}
               className="group rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white/75 dark:bg-[#0C101A]/75 p-5 hover:border-primary-500/40 transition-colors"
             >
               <span className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 mb-1.5">
@@ -279,7 +279,7 @@ export function ProjectDetail({ project, prevProject, nextProject }: ProjectDeta
 
           {nextProject ? (
             <Link
-              href={`/projects/${nextProject.id}`}
+              href={`/work/${nextProject.slug}`}
               className="group rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-white/75 dark:bg-[#0C101A]/75 p-5 text-left sm:text-right hover:border-primary-500/40 transition-colors"
             >
               <span className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 mb-1.5">

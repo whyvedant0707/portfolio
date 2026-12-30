@@ -11,8 +11,10 @@ import { portfolio } from '@/data/portfolio';
 import { cn } from '@/lib/utils';
 
 const navLinks = [
-  { href: '/#about', label: 'About', id: 'about' },
-  { href: '/#work', label: 'Work', id: 'work' },
+  { href: '/', label: 'Home', id: 'home' },
+  { href: '/work', label: 'Work', id: 'work' },
+  { href: '/about', label: 'About', id: 'about' },
+  { href: '/notes', label: 'Notes', id: 'notes' },
   { href: '/resume', label: 'Resume', id: 'resume' },
 ];
 
@@ -35,12 +37,19 @@ export function FloatingNav() {
     setMobileOpen(false);
   };
 
+  const isActive = (link: (typeof navLinks)[number]) => {
+    if (link.id === 'home') return pathname === '/';
+    if (link.id === 'work') return pathname.startsWith('/work') || pathname.startsWith('/projects');
+    if (link.id === 'notes') return pathname.startsWith('/notes') || pathname.startsWith('/blog');
+    return pathname === link.href;
+  };
+
   return (
-    <header className="fixed top-4 sm:top-5 inset-x-0 z-50 flex justify-center px-3 sm:px-4 pointer-events-none">
+    <header className="fixed top-4 sm:top-5 inset-x-0 z-50 flex justify-center px-3 sm:px-4 pointer-events-none print:hidden">
       <div className="pointer-events-auto relative flex flex-col items-center max-w-full">
         <nav
           aria-label="Primary navigation"
-          className="liquid-glass-strong flex items-center gap-1 sm:gap-2 rounded-full px-2.5 sm:px-3 py-1.5 sm:py-2 max-w-full"
+          className="liquid-glass-strong flex items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3 py-1.5 sm:py-2 max-w-full"
         >
           {/* Logo / Name */}
           <Link
@@ -51,7 +60,7 @@ export function FloatingNav() {
             <span className="flex h-6 w-6 items-center justify-center rounded-full border border-slate-900/15 dark:border-white/20 bg-slate-900/5 dark:bg-white/10 font-mono text-[10px] font-bold">
               {portfolio.profile.initials}
             </span>
-            <span className="hidden sm:inline">{portfolio.profile.firstName}</span>
+            <span className="hidden xl:inline">{portfolio.profile.firstName}</span>
           </Link>
 
           <span
@@ -62,15 +71,13 @@ export function FloatingNav() {
           {/* Desktop Center Links */}
           <div className="hidden md:flex items-center gap-0.5">
             {navLinks.map((link) => {
-              const active =
-                (link.href === '/resume' && pathname === '/resume') ||
-                (link.id === 'work' && pathname.startsWith('/projects'));
+              const active = isActive(link);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    'rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+                    'rounded-full px-2.5 lg:px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap',
                     active
                       ? 'bg-slate-900 text-white dark:bg-white dark:text-[#050505]'
                       : 'text-slate-600 dark:text-white/65 hover:text-slate-950 dark:hover:text-white'
@@ -145,7 +152,12 @@ export function FloatingNav() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="block rounded-xl px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-white/80 hover:bg-slate-900/5 dark:hover:bg-white/10 transition-colors"
+                  className={cn(
+                    'block rounded-xl px-4 py-2.5 text-sm font-medium transition-colors',
+                    isActive(link)
+                      ? 'bg-slate-900/10 dark:bg-white/12 text-slate-950 dark:text-white'
+                      : 'text-slate-700 dark:text-white/80 hover:bg-slate-900/5 dark:hover:bg-white/10'
+                  )}
                 >
                   {link.label}
                 </Link>

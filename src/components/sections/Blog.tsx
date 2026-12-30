@@ -69,7 +69,7 @@ export function BlogPosts({ posts }: { posts: BlogPostMeta[] }) {
                   viewport={{ once: true, amount: 'some' }}
                   transition={{ duration: 0.28, delay: index * 0.04 }}
                 >
-                  <Link href={`/blog/${post.slug}`} className="group block h-full">
+                  <Link href={`/notes/${post.slug}`} className="group block h-full">
                     <SpotlightCard className="h-full p-6 sm:p-7 flex flex-col">
                       <div className="flex items-center justify-between gap-3 mb-5">
                         <div className="flex items-center gap-2.5">

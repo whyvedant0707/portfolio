@@ -117,6 +117,32 @@
       linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
   }
 
+  /* Subtle architectural perspective grid & cursor spotlight dots for Hero */
+  .hero-perspective-grid {
+    background-size: 64px 64px;
+    background-image:
+      linear-gradient(to right, rgb(15 23 42 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 23 42 / 0.05) 1px, transparent 1px);
+    transform-origin: center top;
+    -webkit-mask-image: radial-gradient(ellipse 78% 68% at 50% 38%, black 18%, transparent 90%);
+    mask-image: radial-gradient(ellipse 78% 68% at 50% 38%, black 18%, transparent 90%);
+  }
+
+  .dark .hero-perspective-grid {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.042) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.042) 1px, transparent 1px);
+  }
+
+  .hero-dot-grid {
+    background-size: 28px 28px;
+    background-image: radial-gradient(circle, rgba(16, 185, 129, 0.38) 1.15px, transparent 1.15px);
+  }
+
+  .dark .hero-dot-grid {
+    background-image: radial-gradient(circle, rgba(16, 185, 129, 0.45) 1.15px, transparent 1.15px);
+  }
+
   .text-gradient {
     background-image: linear-gradient(
       115deg,
@@ -461,10 +487,36 @@
   border-bottom-left-radius: 6px;
 }
 
-.hud-corner-br {
-  bottom: 8px;
-  right: 8px;
-  border-bottom: 1.5px solid;
-  border-right: 1.5px solid;
-  border-bottom-right-radius: 6px;
+  .hud-corner-br {
+    bottom: 8px;
+    right: 8px;
+    border-bottom: 1.5px solid;
+    border-right: 1.5px solid;
+    border-bottom-right-radius: 6px;
+  }
+
+/* ============================================================
+   ATS-Ready 1-Page Print Rules (/resume)
+   ============================================================ */
+@media print {
+  @page {
+    size: A4;
+    margin: 0.38in 0.42in;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  header,
+  .ambient-noise,
+  .animate-mesh-a,
+  .animate-mesh-b,
+  .animate-mesh-c {
+    display: none !important;
+  }
 }

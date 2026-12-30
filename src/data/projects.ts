@@ -29,6 +29,7 @@ export interface ArchitectureChallenge {
 
 export interface ProjectItem {
   id: string;
+  slug: string;
   indexLabel: string;
   title: string;
   tagline: string;
@@ -67,6 +68,7 @@ export interface ProjectItem {
 export const featuredProjects: ProjectItem[] = [
   {
     id: 'primordial',
+    slug: 'primordial',
     indexLabel: '01',
     title: 'Primordial',
     tagline: 'AI-Powered Website Accessibility Auditing Tool',
@@ -185,6 +187,7 @@ export const featuredProjects: ProjectItem[] = [
   },
   {
     id: 'leadgen',
+    slug: 'leadgen',
     indexLabel: '02',
     title: 'LeadGen',
     tagline: 'Evidence-Backed Agency Prospecting Platform',
@@ -298,6 +301,7 @@ export const featuredProjects: ProjectItem[] = [
   },
   {
     id: 'netflix-db',
+    slug: 'netflix-streaming-db',
     indexLabel: '03',
     title: 'Netflix Streaming DB',
     tagline: 'PostgreSQL DBMS Optimization & Benchmarking',
@@ -402,6 +406,7 @@ export const featuredProjects: ProjectItem[] = [
   },
   {
     id: 'netglass',
+    slug: 'netglass',
     indexLabel: '04',
     title: 'NetGlass',
     tagline: 'Smart Movie Explorer (OMDb API)',
@@ -506,6 +511,7 @@ export const featuredProjects: ProjectItem[] = [
   },
   {
     id: 'snw-capstone',
+    slug: 'snw-capstone',
     indexLabel: '05',
     title: 'SnW Capstone',
     tagline: 'Social Discovery & 13 Topic Hubs Platform',
@@ -612,6 +618,7 @@ export const featuredProjects: ProjectItem[] = [
 export const roadmapProjects: ProjectItem[] = [
   {
     id: 'taskflow',
+    slug: 'taskflow',
     indexLabel: 'R1',
     title: 'TaskFlow',
     tagline: 'Full-Stack Kanban Project Manager',
@@ -653,6 +660,7 @@ export const roadmapProjects: ProjectItem[] = [
   },
   {
     id: 'algoritmo',
+    slug: 'algoritmo',
     indexLabel: 'R2',
     title: 'Algoritmo',
     tagline: 'Interactive Algorithm Visualizer',
@@ -690,6 +698,7 @@ export const roadmapProjects: ProjectItem[] = [
   },
   {
     id: 'devtools-cli',
+    slug: 'devtools-cli',
     indexLabel: 'R3',
     title: 'DevTools CLI',
     tagline: 'Developer Productivity Scaffolding CLI',
@@ -727,6 +736,7 @@ export const roadmapProjects: ProjectItem[] = [
   },
   {
     id: 'skillsync',
+    slug: 'skillsync',
     indexLabel: 'R4',
     title: 'SkillSync',
     tagline: 'Collaborative Learning SaaS Concept',
@@ -767,21 +777,25 @@ export const roadmapProjects: ProjectItem[] = [
 export const allProjects: ProjectItem[] = [...featuredProjects, ...roadmapProjects];
 
 export function getProjectById(id: string): ProjectItem | undefined {
-  return allProjects.find((project) => project.id === id);
+  return allProjects.find((project) => project.id === id || project.slug === id);
 }
 
-export function getAdjacentProjects(id: string): {
+export function getProjectBySlug(slug: string): ProjectItem | undefined {
+  return allProjects.find((project) => project.slug === slug || project.id === slug);
+}
+
+export function getAdjacentProjects(idOrSlug: string): {
   prev: ProjectItem | null;
   next: ProjectItem | null;
 } {
-  const index = featuredProjects.findIndex((p) => p.id === id);
+  const index = featuredProjects.findIndex((p) => p.id === idOrSlug || p.slug === idOrSlug);
   if (index !== -1) {
     return {
       prev: index > 0 ? featuredProjects[index - 1] : null,
       next: index < featuredProjects.length - 1 ? featuredProjects[index + 1] : null,
     };
   }
-  const rIndex = roadmapProjects.findIndex((p) => p.id === id);
+  const rIndex = roadmapProjects.findIndex((p) => p.id === idOrSlug || p.slug === idOrSlug);
   if (rIndex !== -1) {
     return {
       prev: rIndex > 0 ? roadmapProjects[rIndex - 1] : null,

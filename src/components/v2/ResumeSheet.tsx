@@ -63,14 +63,14 @@ export function ResumeSheet() {
         </div>
 
         {/* Architectural Specification Sheet */}
-        <article className="rounded-[2rem] border border-slate-900/10 dark:border-white/12 bg-white dark:bg-[#0A0A0D] p-7 sm:p-12 shadow-2xl print:border-0 print:shadow-none print:p-0">
+        <article className="rounded-[2rem] border border-slate-900/10 dark:border-white/12 bg-white dark:bg-[#0A0A0D] p-7 sm:p-12 shadow-2xl print:rounded-none print:border-0 print:shadow-none print:p-0 print:text-[11px] print:leading-snug">
           {/* Header */}
-          <header className="pb-8 border-b border-slate-900/10 dark:border-white/10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <header className="pb-8 print:pb-3 border-b border-slate-900/10 dark:border-white/10 flex flex-col sm:flex-row sm:items-end justify-between gap-6 print:gap-2">
             <div>
               <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-2">
                 Curriculum Vitae
               </p>
-              <h1 className="text-4xl sm:text-5xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
+              <h1 className="text-4xl sm:text-5xl print:text-3xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white">
                 {portfolio.profile.firstName}{' '}
                 <span className="font-serif italic font-normal">
                   {portfolio.profile.lastName}
@@ -114,8 +114,8 @@ export function ResumeSheet() {
           </header>
 
           {/* Education */}
-          <section className="py-8 border-b border-slate-900/10 dark:border-white/10">
-            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-4">
+          <section className="py-8 print:py-3 border-b border-slate-900/10 dark:border-white/10">
+            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-4 print:mb-1.5">
               Education
             </h2>
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
@@ -134,11 +134,11 @@ export function ResumeSheet() {
           </section>
 
           {/* Technical Capabilities */}
-          <section className="py-8 border-b border-slate-900/10 dark:border-white/10">
-            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-5">
+          <section className="py-8 print:py-3 border-b border-slate-900/10 dark:border-white/10">
+            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-5 print:mb-2">
               Technical Capabilities
             </h2>
-            <div className="grid sm:grid-cols-2 gap-5">
+            <div className="grid sm:grid-cols-2 gap-5 print:gap-2.5">
               {portfolio.skillGroups.map((group) => (
                 <div key={group.id}>
                   <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-900 dark:text-white mb-2">
@@ -153,11 +153,11 @@ export function ResumeSheet() {
           </section>
 
           {/* Selected Engineering Projects */}
-          <section className="py-8 border-b border-slate-900/10 dark:border-white/10">
-            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-6">
+          <section className="py-8 print:py-3 border-b border-slate-900/10 dark:border-white/10">
+            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-6 print:mb-2.5">
               Selected Projects
             </h2>
-            <div className="space-y-7">
+            <div className="space-y-7 print:space-y-2.5">
               {portfolio.featuredProjects.map((project) => (
                 <div key={project.id} className="space-y-2">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -209,8 +209,8 @@ export function ResumeSheet() {
           </section>
 
           {/* Problem Solving & Summary */}
-          <section className="pt-8">
-            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-3">
+          <section className="pt-8 print:pt-3">
+            <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500 dark:text-white/40 mb-3 print:mb-1.5">
               Coursework &amp; Foundations
             </h2>
             <p className="text-sm text-slate-600 dark:text-white/70 leading-relaxed">

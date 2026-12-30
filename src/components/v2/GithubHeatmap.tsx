@@ -128,7 +128,7 @@ export function GithubHeatmap({ data }: { data?: ContributionData }) {
                   {portfolio.featuredProjects.map((project) => (
                     <Link
                       key={project.id}
-                      href={`/projects/${project.id}`}
+                      href={`/work/${project.slug}`}
                       className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/[0.08] dark:border-white/[0.08] bg-slate-900/[0.025] dark:bg-white/[0.03] px-3 py-1 font-mono text-[10px] text-slate-700 dark:text-white/75 hover:border-sky-500/40 hover:text-sky-700 dark:hover:text-sky-300 transition-colors"
                     >
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />

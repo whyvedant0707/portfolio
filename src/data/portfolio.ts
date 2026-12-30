@@ -1,5 +1,13 @@
 import { profile } from './profile';
-import { featuredProjects, roadmapProjects, type ProjectItem } from './projects';
+import {
+  allProjects,
+  featuredProjects,
+  roadmapProjects,
+  getProjectBySlug,
+  getProjectById,
+  getAdjacentProjects,
+  type ProjectItem,
+} from './projects';
 import { bentoSkillGroups } from './skills';
 
 export interface CapabilityRow {
@@ -120,7 +128,11 @@ export const portfolio = {
       stack: ['Next.js', 'Express.js', 'Playwright', 'Axe-core', 'Zod', 'Gemini AI'],
     },
   ] satisfies TimelineEntry[],
+  allProjects: allProjects as ProjectItem[],
   featuredProjects: featuredProjects as ProjectItem[],
   roadmapProjects: roadmapProjects as ProjectItem[],
+  getProjectBySlug,
+  getProjectById,
+  getAdjacentProjects,
   skillGroups: bentoSkillGroups,
 };

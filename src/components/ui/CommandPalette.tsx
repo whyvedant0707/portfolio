@@ -221,30 +221,34 @@ export function CommandPalette() {
               <CommandEmpty>No results found.</CommandEmpty>
 
               <CommandGroup heading="Navigation">
-                <CommandItem onSelect={() => runAndClose(() => router.push('/#hero'))}>
+                <CommandItem onSelect={() => runAndClose(() => router.push('/'))}>
                   <Home className="h-4 w-4 text-sky-400" />
                   <span>Home</span>
+                  <CommandShortcut>/</CommandShortcut>
                 </CommandItem>
-                <CommandItem onSelect={() => runAndClose(() => router.push('/#about'))}>
-                  <User className="h-4 w-4 text-sky-400" />
-                  <span>Capabilities &amp; Tech Stack</span>
-                </CommandItem>
-                <CommandItem onSelect={() => runAndClose(() => router.push('/#work'))}>
+                <CommandItem onSelect={() => runAndClose(() => router.push('/work'))}>
                   <FolderGit2 className="h-4 w-4 text-sky-400" />
-                  <span>Selected Work Gallery</span>
+                  <span>Work &amp; Engineering Index</span>
+                  <CommandShortcut>/work</CommandShortcut>
                 </CommandItem>
-                <CommandItem onSelect={() => runAndClose(() => router.push('/#activity'))}>
-                  <Activity className="h-4 w-4 text-sky-400" />
-                  <span>GitHub Heatmap &amp; Shell</span>
+                <CommandItem onSelect={() => runAndClose(() => router.push('/about'))}>
+                  <User className="h-4 w-4 text-sky-400" />
+                  <span>About &amp; Trajectory</span>
+                  <CommandShortcut>/about</CommandShortcut>
                 </CommandItem>
-                <CommandItem onSelect={() => runAndClose(() => router.push('/#blog'))}>
+                <CommandItem onSelect={() => runAndClose(() => router.push('/notes'))}>
                   <BookOpen className="h-4 w-4 text-sky-400" />
-                  <span>Engineering Blog</span>
+                  <span>Engineering Notes</span>
+                  <CommandShortcut>/notes</CommandShortcut>
                 </CommandItem>
                 <CommandItem onSelect={() => runAndClose(() => router.push('/resume'))}>
                   <FileText className="h-4 w-4 text-sky-400" />
                   <span>Interactive Resume / CV</span>
                   <CommandShortcut>/resume</CommandShortcut>
+                </CommandItem>
+                <CommandItem onSelect={() => runAndClose(() => router.push('/#activity'))}>
+                  <Activity className="h-4 w-4 text-sky-400" />
+                  <span>Engineering Output &amp; Shell</span>
                 </CommandItem>
                 <CommandItem onSelect={() => runAndClose(() => router.push('/#contact'))}>
                   <Mail className="h-4 w-4 text-sky-400" />
@@ -301,7 +305,7 @@ export function CommandPalette() {
                   <CommandItem
                     key={project.id}
                     value={`${project.title} ${project.tagline} ${project.stack.join(' ')}`}
-                    onSelect={() => runAndClose(() => router.push(`/projects/${project.id}`))}
+                    onSelect={() => runAndClose(() => router.push(`/work/${project.slug}`))}
                   >
                     <span className="font-mono text-[10px] text-slate-400 w-5">
                       {project.indexLabel}
@@ -442,7 +446,7 @@ export function CommandPalette() {
                       )}
                       <button
                         type="button"
-                        onClick={() => runAndClose(() => router.push(`/projects/${project.id}`))}
+                        onClick={() => runAndClose(() => router.push(`/work/${project.slug}`))}
                         className="rounded-lg bg-slate-950 dark:bg-white px-2.5 py-1 font-mono text-[10px] font-semibold text-white dark:text-[#050505]"
                       >
                         Inspect

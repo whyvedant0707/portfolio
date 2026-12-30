@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useRef, MouseEvent } from 'react';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   motion,
@@ -14,42 +13,34 @@ import {
 } from 'framer-motion';
 import { toast } from 'sonner';
 import { Lightbulb, LightbulbOff, ArrowDownRight, FileDown, Copy, Check } from 'lucide-react';
-import { useTheme } from '@/components/ui/ThemeCustomizer';
 import { MagneticButton } from '@/components/v2/MagneticButton';
 import { StudioPortrait } from '@/components/v2/StudioPortrait';
-import { WebGLErrorBoundary } from '@/components/v2/WebGLErrorBoundary';
 import { portfolio } from '@/data/portfolio';
 import { cn } from '@/lib/utils';
 
-const HeroNeuralCore = dynamic(() => import('@/components/v2/HeroNeuralCore'), {
-  ssr: false,
-  loading: () => (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_55%_45%,rgba(16,185,129,0.12),rgba(56,189,248,0.08)_38%,transparent_72%)]"
-    />
-  ),
-});
-
 export function StudioHero() {
-  const { resolvedMode } = useTheme();
   const heroRef = useRef<HTMLElement>(null);
   const [lampOn, setLampOn] = useState(true);
   const [roleIndex, setRoleIndex] = useState(0);
   const [copied, setCopied] = useState(false);
 
   const cursorX = useMotionValue(50);
-  const cursorY = useMotionValue(35);
-  const smoothX = useSpring(cursorX, { stiffness: 120, damping: 24 });
-  const smoothY = useSpring(cursorY, { stiffness: 120, damping: 24 });
-  const spotlightBg = useMotionTemplate`radial-gradient(680px circle at ${smoothX}% ${smoothY}%, rgba(255,255,255,0.08), transparent 62%)`;
+  const cursorY = useMotionValue(38);
+  const smoothX = useSpring(cursorX, { stiffness: 110, damping: 24 });
+  const smoothY = useSpring(cursorY, { stiffness: 110, damping: 24 });
+
+  const gridShiftX = useTransform(smoothX, [0, 100], [10, -10]);
+  const gridShiftY = useTransform(smoothY, [0, 100], [8, -8]);
+
+  const spotlightBg = useMotionTemplate`radial-gradient(620px circle at ${smoothX}% ${smoothY}%, rgba(16,185,129,0.08), rgba(99,102,241,0.06) 36%, transparent 66%)`;
+  const gridMask = useMotionTemplate`radial-gradient(460px circle at ${smoothX}% ${smoothY}%, rgba(0,0,0,0.92), rgba(0,0,0,0.28) 56%, transparent 100%)`;
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const textParallaxY = useTransform(scrollYProgress, [0, 1], [0, 46]);
-  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, -32]);
+  const textParallaxY = useTransform(scrollYProgress, [0, 1], [0, 38]);
+  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, -24]);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -88,37 +79,36 @@ export function StudioHero() {
       id="hero"
       ref={heroRef}
       onMouseMove={handleMouseMove}
-      className="relative min-h-[100svh] flex flex-col justify-center overflow-hidden bg-transparent pt-28 pb-20 transition-colors duration-500"
+      className="relative min-h-[100svh] flex flex-col justify-center overflow-hidden bg-transparent pt-28 pb-16 transition-colors duration-500"
     >
-      {/* Quiet architectural hairline grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-grid-pattern opacity-25 dark:opacity-35 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_42%,black_20%,transparent_100%)]"
-      />
+      {/* Architectural Perspective Dot + Line Grid with Cursor Parallax Spotlight Mask */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <motion.div
+          style={{ x: gridShiftX, y: gridShiftY }}
+          className="hero-perspective-grid absolute -inset-8 opacity-65 dark:opacity-80"
+        />
+        <motion.div
+          style={{
+            x: gridShiftX,
+            y: gridShiftY,
+            WebkitMaskImage: gridMask,
+            maskImage: gridMask,
+          }}
+          className="hero-dot-grid absolute -inset-8 opacity-85 dark:opacity-95"
+        />
+      </div>
 
-      {/* Interactive 3D Iridescent Liquid-Glass Shader Core */}
-      <WebGLErrorBoundary
-        fallback={
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_60%_45%,rgba(16,185,129,0.14),rgba(56,189,248,0.08)_40%,transparent_72%)]"
-          />
-        }
-      >
-        <HeroNeuralCore isDark={resolvedMode === 'dark'} lampOn={lampOn} />
-      </WebGLErrorBoundary>
-
-      {/* Interactive cursor spotlight */}
+      {/* Subtle Cursor Spotlight */}
       <motion.div
         aria-hidden="true"
         style={{ background: spotlightBg }}
         className={cn(
-          'pointer-events-none absolute inset-0 transition-opacity duration-500 hidden dark:block',
+          'pointer-events-none absolute inset-0 transition-opacity duration-500',
           lampOn ? 'opacity-100' : 'opacity-25'
         )}
       />
 
-      {/* Subtle Overhead Studio Beam */}
+      {/* Quiet Overhead Studio Cone */}
       <div
         aria-hidden="true"
         className={cn(
@@ -126,13 +116,13 @@ export function StudioHero() {
           lampOn ? 'opacity-100' : 'opacity-0'
         )}
       >
-        <div className="absolute -top-12 left-1/2 -translate-x-1/2 h-24 w-[420px] rounded-full bg-white/20 dark:bg-sky-100/20 blur-3xl" />
+        <div className="absolute -top-12 left-1/2 -translate-x-1/2 h-24 w-[420px] rounded-full bg-white/20 dark:bg-emerald-100/15 blur-3xl" />
         <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 h-[88vh] w-[min(1150px,130vw)]"
+          className="absolute top-0 left-1/2 -translate-x-1/2 h-[82vh] w-[min(1150px,130vw)]"
           style={{
             clipPath: 'polygon(36% 0%, 64% 0%, 96% 100%, 4% 100%)',
             background:
-              'linear-gradient(180deg, rgba(226,238,255,0.12) 0%, rgba(186,216,255,0.045) 45%, rgba(255,255,255,0) 100%)',
+              'linear-gradient(180deg, rgba(226,238,255,0.09) 0%, rgba(16,185,129,0.03) 46%, rgba(255,255,255,0) 100%)',
           }}
         />
       </div>
@@ -154,7 +144,7 @@ export function StudioHero() {
 
       {/* Main Content */}
       <div className="container-custom relative z-10">
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Editorial Column */}
           <motion.div
             style={{ y: textParallaxY }}
@@ -198,7 +188,7 @@ export function StudioHero() {
                     className="inline-flex flex-wrap items-baseline justify-center lg:justify-start gap-x-3"
                   >
                     <span>{activeRole.prefix}</span>
-                    <span className="font-serif italic font-normal text-[1.12em] text-slate-900/90 dark:text-sky-100">
+                    <span className="font-serif italic font-normal text-[1.12em] text-slate-900/90 dark:text-emerald-100">
                       {activeRole.accent}.
                     </span>
                   </motion.span>
@@ -210,7 +200,7 @@ export function StudioHero() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.14 }}
-              className="mt-6 text-base sm:text-lg text-slate-600 dark:text-white/60 max-w-xl mx-auto lg:mx-0 leading-relaxed"
+              className="mt-6 text-base sm:text-lg text-slate-600 dark:text-white/65 max-w-xl mx-auto lg:mx-0 leading-relaxed"
             >
               {portfolio.profile.valueProposition}
             </motion.p>
@@ -240,10 +230,10 @@ export function StudioHero() {
 
               <MagneticButton strength={0.22}>
                 <Link
-                  href="/#work"
+                  href="/work"
                   className="liquid-glass inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-slate-900 dark:text-white hover:bg-slate-900/5 dark:hover:bg-white/[0.08] transition-colors"
                 >
-                  <span>View Work</span>
+                  <span>Explore Work</span>
                   <ArrowDownRight className="h-4 w-4" />
                 </Link>
               </MagneticButton>
@@ -268,11 +258,11 @@ export function StudioHero() {
             </motion.div>
           </motion.div>
 
-          {/* Right Interactive 3D Masked Studio Portrait */}
+          {/* Right Transparent Studio Cutout Portrait */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             style={{ y: portraitParallaxY }}
             className="lg:col-span-5 flex justify-center will-change-transform"
           >
@@ -280,13 +270,13 @@ export function StudioHero() {
           </motion.div>
         </div>
 
-        {/* Clean Editorial Spec Ribbon */}
-        <div className="mt-16 pt-7 border-t border-slate-900/[0.08] dark:border-white/[0.08] grid grid-cols-2 md:grid-cols-4 gap-6 text-left">
+        {/* Four Proof Metrics */}
+        <div className="mt-12 pt-7 border-t border-slate-900/[0.08] dark:border-white/[0.08] grid grid-cols-2 md:grid-cols-4 gap-6 text-left">
           {[
-            { label: 'Shipped Projects', val: '5 Verified Repos' },
+            { label: 'Portfolio Output', val: '5 Shipped Projects' },
             { label: 'Education', val: 'NST · 2nd Yr CS & AI' },
             { label: 'DB Optimization', val: '18.1× Query Speedup' },
-            { label: 'Availability', val: 'Internships & Roles' },
+            { label: 'Availability', val: 'Open to SWE Roles' },
           ].map((item) => (
             <div key={item.label} className="space-y-1">
               <p className="text-[11px] font-medium tracking-wide text-slate-500 dark:text-white/40">

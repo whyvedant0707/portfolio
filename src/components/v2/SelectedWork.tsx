@@ -2,7 +2,10 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { motion, useMotionValue, useSpring, useScroll, useTransform } from 'framer-motion';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
 import {
   ArrowRight,
   ExternalLink,
@@ -13,6 +16,7 @@ import {
   Wrench,
   Sparkles,
   Users,
+  Layers,
 } from 'lucide-react';
 import {
   Dialog,
@@ -27,7 +31,8 @@ import { HudTiltCard } from '@/components/v2/HudTiltCard';
 import { SystemArchitectureDiagram } from '@/components/v2/SystemArchitectureDiagram';
 import type { ProjectItem } from '@/data/projects';
 import type { LiveRepoStat } from '@/lib/github';
-import { cn } from '@/lib/utils';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface SelectedWorkProps {
   projects: ProjectItem[];
@@ -35,17 +40,9 @@ interface SelectedWorkProps {
   repoStats: Record<string, LiveRepoStat>;
 }
 
-// Asymmetric editorial Bento spans giving Primordial & Netflix Streaming DB flagship hierarchy
-const bentoSpanById: Record<string, string> = {
-  primordial: 'lg:col-span-7',
-  leadgen: 'lg:col-span-5',
-  'netflix-db': 'lg:col-span-8',
-  netglass: 'lg:col-span-4',
-  'snw-capstone': 'lg:col-span-7',
-};
-
 export function SelectedWork({ projects, roadmapProjects, repoStats }: SelectedWorkProps) {
-  const sectionRef = useRef<HTMLElement>(null);
+  const wrapperRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<ProjectItem | null>(null);
   const [cursorVisible, setCursorVisible] = useState(false);
 
@@ -54,13 +51,39 @@ export function SelectedWork({ projects, roadmapProjects, repoStats }: SelectedW
   const smoothCx = useSpring(cx, { stiffness: 320, damping: 28, mass: 0.35 });
   const smoothCy = useSpring(cy, { stiffness: 320, damping: 28, mass: 0.35 });
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
-  const gridParallaxY = useTransform(scrollYProgress, [0, 1], [24, -24]);
+  useGSAP(
+    () => {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) return;
 
-  const handleCardMove = (e: React.MouseEvent<HTMLElement>) => {
+      const mm = gsap.matchMedia();
+
+      mm.add('(min-width: 1024px)', () => {
+        const track = trackRef.current;
+        const wrapper = wrapperRef.current;
+        if (!track || !wrapper) return;
+
+        const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 80);
+
+        gsap.to(track, {
+          x: () => -getDistance(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: wrapper,
+            start: 'top top',
+            end: () => `+=${Math.max(getDistance(), 480)}`,
+            pin: true,
+            scrub: 0.75,
+            invalidateOnRefresh: true,
+            anticipatePin: 1,
+          },
+        });
+      });
+    },
+    { scope: wrapperRef }
+  );
+
+  const handleGalleryMove = (e: React.MouseEvent<HTMLElement>) => {
     cx.set(e.clientX);
     cy.set(e.clientY);
   };
@@ -73,11 +96,11 @@ export function SelectedWork({ projects, roadmapProjects, repoStats }: SelectedW
   return (
     <section
       id="work"
-      ref={sectionRef}
-      className="relative bg-transparent border-t border-slate-900/[0.08] dark:border-white/[0.08] py-24 sm:py-32"
+      ref={wrapperRef}
+      className="relative bg-transparent border-t border-slate-900/[0.08] dark:border-white/[0.08] lg:min-h-screen lg:flex lg:flex-col lg:justify-center py-20 lg:py-16 overflow-x-clip"
       aria-labelledby="work-heading"
     >
-      {/* Magnetic Cursor-Following Pill (desktop fine-pointer) */}
+      {/* Magnetic Cursor-Following Circular Pill (desktop fine-pointer) */}
       <motion.div
         aria-hidden="true"
         style={{ x: smoothCx, y: smoothCy }}
@@ -88,217 +111,221 @@ export function SelectedWork({ projects, roadmapProjects, repoStats }: SelectedW
         transition={{ duration: 0.16 }}
         className="pointer-events-none fixed top-0 left-0 z-[70] hidden lg:flex -ml-14 -mt-14 h-28 w-28 items-center justify-center rounded-full bg-white text-[#050505] text-[10px] font-semibold uppercase tracking-[0.16em] text-center leading-tight shadow-2xl"
       >
-        View
+        Case
         <br />
-        Project
+        Study
       </motion.div>
 
-      <div className="container-custom">
-        <div className="mb-14 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium tracking-[0.14em] uppercase text-slate-500 dark:text-white/40 mb-3">
-              Selected Work
-            </p>
-            <h2
-              id="work-heading"
-              className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white"
-            >
-              Featured <span className="font-serif italic font-normal">projects.</span>
-            </h2>
-          </div>
-          <p className="max-w-sm text-sm text-slate-600 dark:text-white/55 leading-relaxed">
-            Production web applications, hackathon AI tooling, and benchmarked PostgreSQL systems
-            shipped across owned and team repositories.
+      <div className="container-custom mb-10 lg:mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium tracking-[0.14em] uppercase text-slate-500 dark:text-white/40 mb-3">
+            Selected Work
           </p>
+          <h2
+            id="work-heading"
+            className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.04em] text-slate-950 dark:text-white"
+          >
+            Featured <span className="font-serif italic font-normal">projects.</span>
+          </h2>
         </div>
 
-        {/* Asymmetric 12-Column Editorial Bento Grid */}
-        <motion.div
-          style={{ y: gridParallaxY }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch will-change-transform"
-        >
-          {projects.map((project) => {
-            const stat =
-              project.repoOwner && project.repoName
-                ? repoStats[`${project.repoOwner}/${project.repoName}`]
-                : undefined;
-            const stars = stat?.stars ?? project.stars ?? 0;
-            const spanClass = bentoSpanById[project.id] ?? 'lg:col-span-6';
-            const isFlagshipWide = project.id === 'netflix-db';
-            const isFlagshipPrimary = project.id === 'primordial';
+        <div className="flex items-center gap-5">
+          <p className="text-xs font-medium text-slate-500 dark:text-white/40 hidden lg:block">
+            Scroll to glide 01 → 0{projects.length}
+          </p>
+          <Link
+            href="/work"
+            className="liquid-glass inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium text-slate-800 dark:text-white/85 hover:border-slate-900/25 dark:hover:border-white/25 transition-colors"
+          >
+            <span>All Work ({projects.length + roadmapProjects.length})</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
 
-            return (
-              <HudTiltCard
-                key={project.id}
-                tiltMax={isFlagshipPrimary || isFlagshipWide ? 2.5 : 3.5}
-                className={cn(
-                  'group relative rounded-[2rem] cursor-pointer lg:cursor-none',
-                  spanClass
-                )}
+      {/* Track: GSAP horizontal pin on desktop (>=1024px), vertical touch stack below 1024px */}
+      <div
+        ref={trackRef}
+        className="px-4 sm:px-6 lg:px-12 flex flex-col lg:flex-row gap-6 lg:gap-8 lg:w-max will-change-transform"
+      >
+        {projects.map((project) => {
+          const stat =
+            project.repoOwner && project.repoName
+              ? repoStats[`${project.repoOwner}/${project.repoName}`]
+              : undefined;
+          const stars = stat?.stars ?? project.stars ?? 0;
+
+          return (
+            <HudTiltCard
+              key={project.id}
+              tiltMax={3}
+              className="group relative w-full lg:w-[610px] xl:w-[660px] shrink-0 rounded-[2rem]"
+            >
+              <article
+                onMouseEnter={() => setCursorVisible(true)}
+                onMouseLeave={() => setCursorVisible(false)}
+                onMouseMove={handleGalleryMove}
+                className="relative h-full w-full overflow-hidden rounded-[2rem] flex flex-col"
               >
-                <article
-                  onClick={() => setSelected(project)}
-                  onMouseEnter={() => setCursorVisible(true)}
-                  onMouseLeave={() => setCursorVisible(false)}
-                  onMouseMove={handleCardMove}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelected(project);
-                    }
-                  }}
-                  aria-label={`Open case study for ${project.title}`}
-                  className={cn(
-                    'relative h-full w-full overflow-hidden rounded-[2rem] flex flex-col',
-                    isFlagshipWide && 'md:grid md:grid-cols-12'
-                  )}
+                {/* Oversized numbered index watermark */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute right-4 -bottom-4 font-serif italic text-[7rem] sm:text-[8.5rem] leading-none text-slate-950/[0.04] dark:text-white/[0.04]"
                 >
-                  {/* Visual Preview */}
-                  <div
-                    className={cn(
-                      'relative overflow-hidden border-b border-slate-900/[0.08] dark:border-white/[0.08]',
-                      isFlagshipWide
-                        ? 'h-56 md:h-auto md:min-h-[280px] md:col-span-6 md:border-b-0 md:border-r'
-                        : isFlagshipPrimary
-                          ? 'h-56 sm:h-64'
-                          : 'h-48 sm:h-52'
-                    )}
-                  >
-                    <div className="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
-                      <ProjectVisual type={project.visual} />
-                    </div>
+                  {project.indexLabel}
+                </span>
+
+                {/* Visual Header */}
+                <Link
+                  href={`/work/${project.slug}`}
+                  className="relative block h-48 sm:h-56 overflow-hidden border-b border-slate-900/[0.08] dark:border-white/[0.08]"
+                >
+                  <div className="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]">
+                    <ProjectVisual type={project.visual} />
                   </div>
+                </Link>
 
-                  {/* Card Body */}
-                  <div
-                    className={cn(
-                      'relative z-10 p-6 sm:p-7 flex flex-col justify-between gap-4 flex-1',
-                      isFlagshipWide && 'md:col-span-6'
-                    )}
-                  >
-                    <div className="space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant="default" size="sm">
-                            {project.ownershipLabel ?? 'Shipped'}
-                          </Badge>
-                          <Badge variant="primary" size="sm">
-                            {stat?.primaryLanguage ?? project.primaryLanguage}
-                          </Badge>
-                        </div>
-
-                        <div className="flex items-center gap-3 font-mono text-[11px] text-slate-500 dark:text-white/50">
-                          {stars > 0 && (
-                            <span className="inline-flex items-center gap-1">
-                              <Star className="h-3 w-3" />
-                              {stars}
-                            </span>
-                          )}
-                          <span>
-                            {stars > 0
-                              ? project.timeline
-                              : `${project.timeline} · ${
-                                  project.status === 'shipped'
-                                    ? 'Shipped'
-                                    : project.status === 'building'
-                                      ? 'In Progress'
-                                      : 'Planned'
-                                }`}
-                          </span>
-                        </div>
+                {/* Content */}
+                <div className="relative z-10 p-6 sm:p-7 flex flex-col justify-between gap-4 flex-1">
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs text-slate-400 dark:text-white/40">
+                          {project.indexLabel}
+                        </span>
+                        <Badge variant="default" size="sm">
+                          {project.ownershipLabel ?? 'Shipped'}
+                        </Badge>
+                        <Badge variant="primary" size="sm">
+                          {stat?.primaryLanguage ?? project.primaryLanguage}
+                        </Badge>
                       </div>
 
-                      <div>
-                        <h3
-                          className={cn(
-                            'font-semibold tracking-[-0.03em] text-slate-950 dark:text-white',
-                            isFlagshipPrimary || isFlagshipWide
-                              ? 'text-2xl sm:text-3xl'
-                              : 'text-xl sm:text-2xl'
-                          )}
-                        >
-                          {project.title}
-                        </h3>
-                        <p className="text-sm text-slate-500 dark:text-white/55 mt-1">
-                          {project.tagline}
-                        </p>
-                      </div>
-
-                      <p className="text-sm text-slate-600 dark:text-white/65 leading-relaxed">
-                        {project.description}
-                      </p>
-                    </div>
-
-                    <div className="space-y-4">
-                      {project.metrics && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {project.metrics.map((metric) => (
-                            <span
-                              key={metric}
-                              className="rounded-full border border-emerald-500/25 bg-emerald-500/[0.08] px-2.5 py-0.5 font-mono text-[10px] text-emerald-700 dark:text-emerald-300"
-                            >
-                              {metric}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-slate-900/[0.08] dark:border-white/[0.08]">
-                        {project.stack.slice(0, isFlagshipPrimary || isFlagshipWide ? 5 : 4).map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-full border border-slate-900/[0.08] dark:border-white/[0.08] px-2.5 py-0.5 font-mono text-[10px] text-slate-600 dark:text-white/60"
-                          >
-                            {tech}
+                      <div className="flex items-center gap-3 font-mono text-[11px] text-slate-500 dark:text-white/50">
+                        {stars > 0 && (
+                          <span className="inline-flex items-center gap-1">
+                            <Star className="h-3 w-3" />
+                            {stars}
                           </span>
-                        ))}
-                        <span className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-slate-900 dark:text-white">
-                          Case study
-                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                        )}
+                        <span>
+                          {stars > 0
+                            ? project.timeline
+                            : `${project.timeline} · ${
+                                project.status === 'shipped'
+                                  ? 'Shipped'
+                                  : project.status === 'building'
+                                    ? 'In Progress'
+                                    : 'Planned'
+                              }`}
                         </span>
                       </div>
                     </div>
+
+                    <div>
+                      <Link href={`/work/${project.slug}`} className="group/title inline-block">
+                        <h3 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-slate-950 dark:text-white group-hover/title:text-emerald-600 dark:group-hover/title:text-emerald-300 transition-colors">
+                          {project.title}
+                        </h3>
+                      </Link>
+                      <p className="text-sm text-slate-500 dark:text-white/55 mt-1">
+                        {project.tagline}
+                      </p>
+                    </div>
+
+                    <p className="text-sm text-slate-600 dark:text-white/65 leading-relaxed line-clamp-3">
+                      {project.description}
+                    </p>
+
+                    {project.metrics && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {project.metrics.map((metric) => (
+                          <span
+                            key={metric}
+                            className="rounded-full border border-emerald-500/25 bg-emerald-500/[0.08] px-2.5 py-0.5 font-mono text-[10px] text-emerald-700 dark:text-emerald-300"
+                          >
+                            {metric}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                </article>
-              </HudTiltCard>
-            );
-          })}
 
-          {/* Upcoming Roadmap Bento Panel */}
-          <div className="liquid-glass lg:col-span-5 rounded-[2rem] p-6 sm:p-7 flex flex-col justify-between gap-6">
-            <div>
-              <p className="text-xs font-medium tracking-[0.14em] uppercase text-slate-500 dark:text-white/40 mb-2">
-                Upcoming Roadmap
-              </p>
-              <h3 className="text-2xl font-serif italic text-slate-950 dark:text-white mb-5">
-                Next explorations.
-              </h3>
-              <div className="space-y-2.5">
-                {roadmapProjects.map((r) => (
-                  <Link
-                    key={r.id}
-                    href={`/projects/${r.id}`}
-                    className="flex items-center justify-between rounded-xl border border-slate-900/[0.08] dark:border-white/[0.08] bg-slate-900/[0.02] dark:bg-white/[0.025] px-4 py-3 text-sm hover:border-slate-900/20 dark:hover:border-white/20 transition-colors"
-                  >
-                    <span className="font-medium text-slate-900 dark:text-white">{r.title}</span>
-                    <span className="font-mono text-[10px] text-slate-500 dark:text-white/45">
-                      {r.status === 'building' ? 'In Progress' : 'Planned'}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-900/[0.08] dark:border-white/[0.08]">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.stack.slice(0, 4).map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-full border border-slate-900/[0.08] dark:border-white/[0.08] px-2.5 py-0.5 font-mono text-[10px] text-slate-600 dark:text-white/60"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
 
-            <p className="text-xs text-slate-500 dark:text-white/45">
-              Preserved engineering specifications queued behind shipped projects.
+                    <div className="flex items-center gap-3 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setSelected(project)}
+                        onMouseEnter={() => setCursorVisible(false)}
+                        onMouseLeave={() => setCursorVisible(true)}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-white/55 hover:text-slate-950 dark:hover:text-white transition-colors"
+                      >
+                        <Layers className="h-3 w-3" />
+                        <span>Diagram</span>
+                      </button>
+
+                      <Link
+                        href={`/work/${project.slug}`}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-950 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-300 transition-colors"
+                      >
+                        <span>View Case Study</span>
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </HudTiltCard>
+          );
+        })}
+
+        {/* Compact Roadmap End Card inside Horizontal Track */}
+        <div className="liquid-glass w-full lg:w-[390px] shrink-0 rounded-[2rem] p-7 flex flex-col justify-between gap-6">
+          <div>
+            <p className="text-xs font-medium tracking-[0.14em] uppercase text-slate-500 dark:text-white/40 mb-2">
+              Upcoming Roadmap
             </p>
+            <h3 className="text-2xl font-serif italic text-slate-950 dark:text-white mb-5">
+              Next explorations.
+            </h3>
+            <div className="space-y-2.5">
+              {roadmapProjects.map((r) => (
+                <Link
+                  key={r.id}
+                  href={`/work/${r.slug}`}
+                  className="flex items-center justify-between rounded-xl border border-slate-900/[0.08] dark:border-white/[0.08] bg-slate-900/[0.02] dark:bg-white/[0.03] px-3.5 py-2.5 text-sm hover:border-slate-900/25 dark:hover:border-white/25 transition-colors"
+                >
+                  <span className="font-medium text-slate-900 dark:text-white">{r.title}</span>
+                  <span className="font-mono text-[10px] text-slate-500 dark:text-white/45">
+                    {r.status === 'building' ? 'In Progress' : 'Planned'}
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
-        </motion.div>
+
+          <Link
+            href="/work"
+            className="inline-flex items-center justify-between rounded-xl border border-slate-900/10 dark:border-white/10 bg-slate-900/[0.03] dark:bg-white/[0.04] px-4 py-3 text-xs font-semibold text-slate-900 dark:text-white hover:bg-slate-900/[0.06] dark:hover:bg-white/[0.08] transition-colors"
+          >
+            <span>Browse filterable index</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
 
-      {/* Deep-Dive Case Study Modal (shadcn/ui Dialog) */}
+      {/* Quick Architecture Modal (shadcn/ui Dialog) */}
       <Dialog
         open={Boolean(selected)}
         onOpenChange={(open) => {
@@ -321,13 +348,12 @@ export function SelectedWork({ projects, roadmapProjects, repoStats }: SelectedW
               <DialogTitle className="text-2xl sm:text-3xl font-semibold tracking-tight">
                 {selected.title}{' '}
                 <span className="font-serif italic font-normal text-slate-500 dark:text-white/55">
-                  — case study
+                  — architecture
                 </span>
               </DialogTitle>
               <DialogDescription>{selected.tagline}</DialogDescription>
             </DialogHeader>
 
-            {/* Live GitHub Repo Metadata Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-900/[0.08] dark:border-white/[0.08] bg-slate-50/70 dark:bg-white/[0.03] px-4 py-3 font-mono text-xs text-slate-600 dark:text-white/70">
               <span>
                 {selected.repoOwner && selected.repoName
@@ -351,7 +377,6 @@ export function SelectedWork({ projects, roadmapProjects, repoStats }: SelectedW
               </div>
             </div>
 
-            {/* Live Interactive System Architecture & Data Flow Diagram */}
             <SystemArchitectureDiagram
               nodes={selected.systemNodes}
               projectTitle={selected.title}
@@ -367,7 +392,6 @@ export function SelectedWork({ projects, roadmapProjects, repoStats }: SelectedW
                   {selected.architectureChallenge.problem}
                 </p>
               </div>
-
               <div>
                 <h4 className="flex items-center gap-2 text-sm font-semibold text-slate-950 dark:text-white mb-1.5">
                   <Wrench className="h-4 w-4 text-sky-400" />
@@ -377,7 +401,6 @@ export function SelectedWork({ projects, roadmapProjects, repoStats }: SelectedW
                   {selected.architectureChallenge.solution}
                 </p>
               </div>
-
               <div>
                 <h4 className="flex items-center gap-2 text-sm font-semibold text-slate-950 dark:text-white mb-1.5">
                   <Sparkles className="h-4 w-4 text-emerald-400" />
@@ -407,11 +430,11 @@ export function SelectedWork({ projects, roadmapProjects, repoStats }: SelectedW
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-900/[0.08] dark:border-white/[0.08]">
               <Link
-                href={`/projects/${selected.id}`}
+                href={`/work/${selected.slug}`}
                 onClick={() => setSelected(null)}
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-600 dark:text-sky-300 hover:underline"
               >
-                Open full page
+                Open full case study
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
 
